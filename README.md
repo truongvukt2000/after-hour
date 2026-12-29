@@ -1,8 +1,10 @@
 # AFTER HOURS — Văn phòng vô tận
 
-Game quan sát kinh dị tâm lý góc nhìn thứ nhất, một người chơi, giao diện tiếng Việt. Bản 1.2.0. Có 15 nhân viên ở lượt ghi nhớ và 32 hiện tượng có thể xảy ra.
+Game quan sát kinh dị tâm lý góc nhìn thứ nhất, một người chơi, giao diện tiếng Việt. Bản 1.2.0. Văn phòng ở tầng **02**. Có 15 nhân viên ở lượt ghi nhớ và 32 hiện tượng có thể xảy ra.
 
 ## Chơi ngay
+
+[Chơi trực tuyến trên GitHub Pages](https://truongvukt2000.github.io/after-hour/). Bản web dùng khuôn mặt hư cấu. Để chia sẻ trò chơi, hãy gửi đường dẫn này.
 
 Mở **AFTER-HOURS.html** trong Edge hoặc Chrome có WebGL 2. Trong gói mã nguồn, tệp tương đương là **dist/index.html**. Không cần cài Node.js để chơi. Nếu trình xem tệp không cho khóa chuột, hãy mở bằng cửa sổ trình duyệt riêng. Khi trình duyệt chặn khóa chuột, có thể giữ và kéo chuột trên cảnh để nhìn quanh.
 
@@ -11,7 +13,7 @@ Mở **AFTER-HOURS.html** trong Edge hoặc Chrome có WebGL 2. Trong gói mã n
 3. Từ lượt tiếp theo, **thấy bất thường thì quay về A**. Có thể quay lại ngay khi nhận ra. **Bình thường thì đi qua B**. Đi sát cửa để chọn, không cần bấm phím tương tác.
 4. Mỗi lựa chọn đúng tăng chuỗi một đơn vị. Chọn sai đưa chuỗi về 0. Đúng 8 lượt liên tiếp mở cửa thoát thật. Chơi lại bắt đầu từ lượt ghi nhớ và giữ kỷ lục cũ.
 
-Cổng A chỉ kích hoạt sau khi đi về phía trước hơn 1,76 m từ điểm xuất phát, qua biển tầng 08, rồi quay lại. Xoay người hoặc tì vào cửa không ghi thêm điểm. Cổng có chốt khóa trong suốt chuyển cảnh.
+Cổng A chỉ kích hoạt sau khi đi về phía trước hơn 1,76 m từ điểm xuất phát, qua biển tầng 02, rồi quay lại. Xoay người hoặc tì vào cửa không ghi thêm điểm. Cổng có chốt khóa trong suốt chuyển cảnh.
 
 ### Điều khiển
 
@@ -39,7 +41,7 @@ Khi bắt đầu một lượt mới, trò chơi khôi phục toàn bộ chỗ n
 
 Tiếng phím gõ ở D 08, tiếng chuột tại D 12 và tiếng bước chân phía sau kính thay đổi theo vị trí của bạn. Khi nhân viên dừng tay hoặc dừng đi, âm thanh tương ứng cũng ngừng.
 
-Năm khuôn mặt chính được ánh xạ UV từ năm ảnh người dùng cung cấp lên các đầu 3D. Cơ thể, tóc, gáy và góc nghiêng được dựng ước lệ vì mỗi người chỉ có một ảnh tham chiếu. Khuôn mặt rõ nhất khi nhìn gần chính diện. **Cả năm ảnh gốc được nhúng trong HTML và gói nguồn.** Game chạy tại máy, không gửi ảnh qua mạng và không yêu cầu tài khoản. Kiểm tra sự đồng ý của người trong ảnh trước khi chia sẻ game hoặc video công khai.
+Trong bản ngoại tuyến bàn giao trực tiếp, năm khuôn mặt chính được ánh xạ UV từ năm ảnh người dùng cung cấp lên các đầu 3D. Cơ thể, tóc, gáy và góc nghiêng được dựng ước lệ vì mỗi người chỉ có một ảnh tham chiếu. Khuôn mặt rõ nhất khi nhìn gần chính diện. **Bản HTML ngoại tuyến bàn giao trực tiếp và gói mã nguồn chứa cả năm ảnh gốc.** Các tệp dựng sẵn trong nhánh main và bản chơi trên GitHub Pages dùng khuôn mặt hư cấu. Mã nguồn trong thư mục `src/art` và lịch sử Git vẫn chứa ảnh gốc. Game chạy tại máy, không gửi ảnh qua mạng và không yêu cầu tài khoản. Kiểm tra sự đồng ý của người trong ảnh trước khi chia sẻ game hoặc video công khai.
 
 ### Màn hình và cửa sổ
 
@@ -75,6 +77,10 @@ npm run dev
 Mở địa chỉ Vite in ra, thường là `http://localhost:5173`. Trên Windows nếu PowerShell không cho chạy npm.ps1, dùng `npm.cmd` và `npx.cmd` tương ứng.
 
 ### Build và đưa lên hosting tĩnh
+
+Để tự lưu trữ bản dùng khuôn mặt hư cấu, giải nén **AFTER-HOURS-web.zip** và tải toàn bộ nội dung lên máy chủ tĩnh. GitHub Pages phục vụ các tệp từ thư mục gốc của nhánh **gh-pages**.
+
+Lệnh sau tạo bản ngoại tuyến có đủ năm ảnh gốc và ghi đè lên tệp HTML đã dựng sẵn trong thư mục dist.
 
 ```sh
 npm run build
@@ -156,7 +162,7 @@ Phần sau tiết lộ đáp án. Bỏ qua nếu muốn tự khám phá.
 
 | ID | Khu vực | Độ khó | Hiện tượng |
 | --- | --- | --- | --- |
-| `floor-zero` | Sảnh A | Vừa | Biển tầng 08 bên trái sảnh đổi thành tầng 00. |
+| `floor-zero` | Sảnh A | Vừa | Biển tầng 02 bên trái sảnh đổi thành tầng 00. |
 | `stay` | Sảnh A | Dễ | Áp phích thứ hai bên phải chỉ còn dòng chữ ĐỪNG ĐI. |
 | `lost-name` | Phòng Mộc | Khó | Biển 01 MỘC thành 00 MẤT. |
 | `pulse` | Hành lang trên | Dễ | Ba đèn phía phòng Mộc đồng loạt tắt rồi sáng theo nhịp chậm. |
@@ -176,7 +182,7 @@ Phần sau tiết lộ đáp án. Bỏ qua nếu muốn tự khám phá.
 | `counterclock` | Cột cạnh lối rẽ | Vừa | Kim giây đỏ của đồng hồ ở chỗ rẽ phải chạy ngược rất nhanh. |
 | `scarlet` | Góc xanh | Dễ | Cây lớn trước vách kính chuyển thành màu đỏ thẫm. |
 | `roots` | Góc xanh | Vừa | Chậu cây sát mặt kính mọc ngược từ trần. |
-| `inverted` | Khu phía đông | Vừa | Biển 08 ở khu phía đông bị treo ngược. |
+| `inverted` | Khu phía đông | Vừa | Biển tầng 02 ở khu phía đông bị treo ngược. |
 | `footprints` | Hành lang trên | Vừa | Dấu giày sẫm màu kéo dài từ cột đến phòng họp. |
 | `witness` | Gần cổng B | Dễ | Sáu camera an ninh chĩa vào lối đi trước cổng B. |
 | `lockdown` | Cổng B | Dễ | Cụm đèn báo đỏ xuất hiện ngay trước lối B. |

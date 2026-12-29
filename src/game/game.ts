@@ -7,7 +7,7 @@ import { Gates, type Gate } from './gates'
 import { record, save, settings, type Settings } from './settings'
 import { createOffice } from '../world/office'
 import { Renderer } from '../world/renderer'
-import { gateA, gateB, EYE } from '../world/plan'
+import { FLOOR_NUMBER, gateA, gateB, EYE } from '../world/plan'
 import { $, applyUI, display, notify, panel, progress, renderBest, type Screen } from '../ui/interface'
 import * as T from 'three'
 
@@ -306,7 +306,7 @@ export class Game {
       Math.abs(p.position.x - gateA.x) < 1
     ) {
       this.advised = true
-      notify('Cổng A chưa kích hoạt. Hãy đi qua biển tầng 08 rồi quay lại.', 4200)
+      notify(`Cổng A chưa kích hoạt. Hãy đi qua biển tầng ${FLOOR_NUMBER} rồi quay lại.`, 4200)
     }
   }
   draw() {

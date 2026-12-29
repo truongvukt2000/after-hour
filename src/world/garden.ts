@@ -1,4 +1,4 @@
-import { X, Z, H } from './plan'
+import { FLOOR_NUMBER, X, Z, H } from './plan'
 import { type Studio, type Model } from './studio'
 import type { Events } from './events'
 import { randomStream } from '../game/engine'
@@ -62,7 +62,7 @@ function decorations(s: Studio, e: Events) {
       (c, w, h) => {
         c.fillStyle = '#1f4646'
         c.fillRect(0, 0, w, h)
-        tall(c, '08', 42, 181, 224, '#cbf7e8', 'left')
+        tall(c, FLOOR_NUMBER, 42, 181, 224, '#cbf7e8', 'left')
         ink(c, 'GÓC XANH', 314, 135, 59, '#d6ebe3', 'left')
         ink(c, 'T H Ư    G I Ã N', 317, 227, 35, '#c7d7c6', 'left')
         c.fillStyle = '#82d3a9'
@@ -147,7 +147,7 @@ function decorations(s: Studio, e: Events) {
     (c, w, h) => {
       c.fillStyle = '#194444'
       c.fillRect(0, 0, w, h)
-      tall(c, '08', w / 2, 260, 339, '#c9eae9')
+      tall(c, FLOOR_NUMBER, w / 2, 260, 339, '#c9eae9')
       ink(c, 'KHU   /   ĐÔNG', w / 2, 534, 38, '#a5e0d7')
     },
     0.54,
@@ -156,7 +156,13 @@ function decorations(s: Studio, e: Events) {
   n.card(-0.804, 1.6, 0.062, 1.14, 1.71, panel)
   til.part('card', -0.804, 1.6, 0.062, 1.14, 1.71, 1, 0xffffff, 0, 0, pi, false, panel)
   e.swap(
-    ['inverted', 'Khu phía đông', 'Vừa', 'Biển 08 ở khu phía đông bị treo ngược.', [576, 81, 598, 89, 1.6]],
+    [
+      'inverted',
+      'Khu phía đông',
+      'Vừa',
+      `Biển tầng ${FLOOR_NUMBER} ở khu phía đông bị treo ngược.`,
+      [576, 81, 598, 89, 1.6],
+    ],
     [n],
     [til],
   )

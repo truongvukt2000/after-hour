@@ -1,3 +1,4 @@
+import { FLOOR_NUMBER } from './plan'
 import { draw, type Studio, type Brush } from './studio'
 import { randomStream } from '../game/engine'
 import * as T from 'three'
@@ -186,7 +187,7 @@ export function roomSign(s: Studio, index: number, name: string) {
     0.68,
   )
 }
-export function officePrint(s: Studio, text = '08', sub = 'VĂN PHÒNG') {
+export function officePrint(s: Studio, text: string = FLOOR_NUMBER, sub = 'VĂN PHÒNG') {
   return s.label(
     'level' + text + sub,
     512,

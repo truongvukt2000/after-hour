@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { type Studio, type Model } from './studio'
-import { M, X, Z, H, cores, shell, lines, glass, gateA, gateB, type Rect } from './plan'
+import { FLOOR_NUMBER, M, X, Z, H, cores, shell, lines, glass, gateA, gateB, type Rect } from './plan'
 import { skyline } from './skyline'
 import { arrow, buildingSign, ink, mats, officePrint, poster, roomSign, tall } from './textures'
 import type { Events } from './events'
@@ -90,7 +90,7 @@ export function architecture(s: Studio, e: Events) {
       'floor-zero',
       'Sảnh A',
       'Vừa',
-      'Biển tầng 08 bên trái sảnh đổi thành tầng 00.',
+      `Biển tầng ${FLOOR_NUMBER} bên trái sảnh đổi thành tầng 00.`,
       [308, 248, 297, 234, 1.66],
     ],
     [level],

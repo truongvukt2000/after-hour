@@ -260,6 +260,8 @@ test('Standalone HTML runs offline, menus, settings, pause, resume and restart',
   await page.waitForSelector('body[data-ready]')
   expect(await page.evaluate(() => !window.afterHours)).toBe(true)
   await expect(page.locator('#dev')).toHaveCount(0)
+  await expect(page.locator('#main .time')).toContainText('TẦNG 02')
+  await expect(page.locator('#main .personal')).toContainText('/08')
   await button(page, 'instructions').click()
   await expect(page.locator('.plan')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -428,6 +430,10 @@ test('All real effects change pixels from the route, and every reset restores th
     }))
   })
   expect(effects.length).toBeGreaterThanOrEqual(32)
+  expect(effects.find((a) => a.id === 'floor-zero')?.description).toContain(
+    'tầng 02 bên trái sảnh đổi thành tầng 00',
+  )
+  expect(effects.find((a) => a.id === 'inverted')?.description).toContain('tầng 02')
   expect(effects.map((a) => a.id)).toEqual(
     expect.arrayContaining([
       'wave',

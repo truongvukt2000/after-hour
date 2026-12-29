@@ -1,5 +1,5 @@
 import type { Studio, Brush } from './studio'
-import { X, Z, M, occupiedSeats } from './plan'
+import { FLOOR_NUMBER, X, Z, M, occupiedSeats } from './plan'
 import { randomStream } from '../game/engine'
 
 export type WorkContent = 'editor' | 'metrics' | 'sheets' | 'layout'
@@ -50,7 +50,7 @@ export function workScreen(s: Studio, mode: WorkContent) {
           editor: 'nightshift   /   workspace',
           metrics: 'North Studio    /    Hoạt động',
           sheets: 'Kế hoạch công việc   •   Tháng 12',
-          layout: 'Mặt bằng văn phòng   /   Tầng 08',
+          layout: `Mặt bằng văn phòng   /   Tầng ${FLOOR_NUMBER}`,
         }[mode],
         365,
         16,
@@ -232,7 +232,7 @@ export function workScreen(s: Studio, mode: WorkContent) {
         c.strokeRect(319, 181, 82, 76)
         c.strokeRect(522, 89, 175, 51)
         c.restore()
-        type('MẶT BẰNG    /    08', 200, 72, 18, aqua)
+        type(`MẶT BẰNG    /    ${FLOOR_NUMBER}`, 200, 72, 18, aqua)
         type('1 : 100', 812, 500, 16)
       }
     },

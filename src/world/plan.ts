@@ -6,6 +6,8 @@ export const Z = (z: number) => (z - 81) * M
 export const pt = (x: number, z: number) => ({ x: X(x), z: Z(z) })
 export type Point = { x: number; z: number }
 export type Rect = [number, number, number, number]
+/** Label on office signs and plans, independent of desk IDs and the winning streak. */
+export const FLOOR_NUMBER = '02'
 export const H = 3.05
 export const EYE = 1.62
 export const entrance = pt(307.8, 250)

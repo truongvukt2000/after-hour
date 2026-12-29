@@ -1,3 +1,4 @@
+import { FLOOR_NUMBER } from '../world/plan'
 import { icon } from './icons'
 import { mapImage } from './map'
 import { best, type Settings } from '../game/settings'
@@ -29,7 +30,7 @@ export function mount() {
   </div>
   <section id="main" class="page">
    <div class="intro">
-    <div class="time mono"><b></b><span>00:00:00</span><i></i><span>TẦNG 08</span></div>
+    <div class="time mono"><b></b><span>00:00:00</span><i></i><span>TẦNG ${FLOOR_NUMBER}</span></div>
     <h1><span>AFTER</span><span>HOURS</span></h1>
     <div class="subtitle">VĂN PHÒNG VÔ TẬN</div>
     <div class="choices">
