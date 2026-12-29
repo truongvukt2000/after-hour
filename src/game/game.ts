@@ -292,8 +292,9 @@ export class Game {
     const p = this.player
     const old = p.update(dt, (r) => this.sound.foot(r))
     this.engine.update(dt)
-    this.office.clock(this.engine.elapsed)
+    this.office.clock(this.engine.elapsed, p.position)
     this.sound.update(p.position, p.yaw, this.engine.current?.id === 'print-job')
+    this.sound.activity(p.position, p.yaw, this.engine.elapsed, this.office.activity)
     if (this.engine.current?.id === 'knock') this.sound.knock(p.position, p.yaw, this.engine.elapsed)
     p.sync(this.renderer.camera)
     const gate = this.gates.detect(old, p.position)

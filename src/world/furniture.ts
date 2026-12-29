@@ -433,8 +433,8 @@ export function furniture(s: Studio, e: Events) {
   laptop(s, 310.2, 151.9, -0.79, 'metrics')
   laptop(s, 282.5, 113, 0.86, 'editor')
   laptop(s, 276.3, 63.1, -0.23, 'layout')
-  laptop(s, 398.2, 63.3, 0.21, 'metrics')
-  laptop(s, 321.55, 64, 0.065, 'sheets')
+  laptop(s, 404.14, 63, 1.31, 'metrics')
+  laptop(s, 328.14, 63, 1.35, 'sheets')
   for (const x of rear) {
     top(s, [x - 8, 191, x + 8, 223])
     for (const side of [-1, 1])

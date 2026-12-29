@@ -1,9 +1,10 @@
 import * as T from 'three'
-import { Cloth } from './staff'
+import { Cloth } from './cloth'
 import type { Studio } from './studio'
 import type { Events } from './events'
 import { head } from './portrait'
-import { X, Z } from './plan'
+import { entrance, X, Z, type Point } from './plan'
+import { Attention, elbowBetween, lookAtVisitor, type Reaction } from './attention'
 import { keyboardPose } from './displays'
 
 type V = [number, number, number]
@@ -264,7 +265,7 @@ function seated(s: Studio, index: number, mat: T.Material) {
   const facePivot = face(s, id, upper, mat)
   lower(root, id, mat, true)
   const { skin, shirt, trim } = colors[id]
-  const armMotion: ((t: number) => void)[] = []
+  const armMotion: ((t: number, reaction: Reaction | null) => void)[] = []
   for (const side of [-1, 1]) {
     const mouse = id === 4 && side === -1
     const shoulder: V = [side * (id === 4 ? 0.183 : 0.203), 1.04, 0.051]
@@ -274,6 +275,15 @@ function seated(s: Studio, index: number, mat: T.Material) {
     const sleeveEnd = limb(root, mat, trim, 0.125, 0.116, 'Viền tay áo')
     const { palm, digits } = hand(root, mat, skin, side)
     const end: V = [side * 0.211, 0.845, 0.107]
+    if (mouse) palm.name = 'Ra hiệu im lặng'
+    const shoulderPoint = new T.Vector3()
+    const foreStart = new T.Vector3()
+    const rotation = new T.Quaternion()
+    const shushRotation = new T.Quaternion().setFromEuler(new T.Euler(-pi / 2 - 0.235, 0.12, -0.165, 'YXZ'))
+    const contact = new T.Vector3()
+    const fingerPad = new T.Vector3()
+    const restingShoulder = new T.Vector3(...shoulder)
+    const axis = new T.Vector3(0, 1, 0)
     if (id === 2) {
       sleeve(shoulder, end)
       sleeveEnd([side * 0.211, 0.859, 0.101], end)
@@ -281,35 +291,58 @@ function seated(s: Studio, index: number, mat: T.Material) {
       sleeve(shoulder, elbow)
       sleeveEnd(elbow, [side * 0.206, 0.793, 0.146])
     }
-    armMotion.push((t) => {
+    armMotion.push((t, reaction) => {
       const phase = t * 3.35 + index + side
       const wrist: V = [
         mouse ? -0.243 + 0.012 * Math.sin(phase) : side * 0.085 + 0.044 + 0.019 * Math.sin(phase),
         0.816 + 0.003 * Math.sin(phase * 1.12),
         distance - (mouse ? 0.431 : 0.442) + 0.009 * Math.cos(phase * 0.86),
       ]
-      fore(id === 2 ? end : elbow, wrist)
       palm.position.fromArray(wrist)
       palm.rotation.set(mouse ? -0.07 : 0.005, mouse ? 0 : -0.172 * side, 0, 'YXZ')
+      const shush = mouse && reaction ? T.MathUtils.smoothstep(reaction.elapsed, 0.13, 0.78) : 0
+      shoulderPoint.copy(restingShoulder).applyAxisAngle(axis, upper.rotation.y)
+      foreStart.fromArray(id === 2 ? end : elbow)
+      if (shush > 0) {
+        // Place the pad of the extended index finger on the moving lower lip.
+        rotation.copy(upper.quaternion).multiply(facePivot.quaternion)
+        contact.set(0, -0.057, 0.111).applyQuaternion(rotation)
+        contact
+          .add(fingerPad.copy(facePivot.position).applyQuaternion(upper.quaternion))
+          .add(upper.position)
+        rotation.multiply(shushRotation)
+        fingerPad.set(0.028, 0.001, 0.118).applyQuaternion(rotation)
+        palm.position.lerp(contact.sub(fingerPad), shush)
+        palm.position.z += 0.087 * Math.sin(shush * pi)
+        palm.quaternion.slerp(rotation, shush)
+        foreStart.lerp(elbowBetween(shoulderPoint, palm.position), shush)
+      }
+      const a = shoulderPoint.toArray() as V,
+        b = foreStart.toArray() as V
+      sleeve(a, b)
+      sleeveEnd(shoulderPoint.lerp(foreStart, 0.928).toArray() as V, b)
+      fore(b, palm.position.toArray() as V)
       for (let i = 0; i < digits.length; i++) {
         digits[i].rotation.x = mouse
-          ? 0.161
+          ? T.MathUtils.lerp(0.161, i === 0 ? 0.025 : 1.55 + 0.09 * i, shush)
           : 0.122 + 0.113 * Math.sin(t * (10.4 + i * 0.746) + i * 1.79 + side)
       }
     })
   }
   s.bake.light(x, z, 1.68, index ? 0.477 : 0.265, id === 2 ? [0.76, 0.82, 1] : [0.96, 0.85, 0.79])
   s.bake.shadow(x, z, 0.44, 0.44, 0.416, 0.44)
-  function animate(t: number) {
+  function animate(t: number, reaction: Reaction | null = null) {
+    t = reaction?.workTime ?? t
     const phase = t * (index ? 0.84 : 1.07) + index
-    upper.rotation.x = 0.049 + 0.009 * Math.sin(phase * 1.27)
+    upper.rotation.set(0.049 + 0.009 * Math.sin(phase * 1.27), 0, 0, 'YXZ')
     facePivot.rotation.set(
       0.105 + 0.047 * Math.sin(phase * 1.118),
       index ? -0.242 + 0.178 * Math.sin(phase) : -0.124 + 0.248 * Math.sin(phase * 0.746),
       0.013 * Math.sin(phase),
       'YXZ',
     )
-    armMotion.forEach((fn) => fn(t))
+    if (reaction) lookAtVisitor(upper, facePivot, reaction, index ? 'analyst' : 'developer')
+    armMotion.forEach((fn) => fn(t, reaction))
   }
   animate(0)
   return { root, animate }
@@ -325,11 +358,12 @@ function mentor(s: Studio, e: Events, mat: T.Material) {
   const facePivot = face(s, 3, upper, mat)
   lower(root, 3, mat, false)
   const { skin, shirt, trim } = colors[3]
-  const farSleeve = limb(root, mat, shirt, 0.155, 0.133, 'Tay áo trái')
-  const farFore = limb(root, mat, skin, 0.112, 0.078, 'Tay trái')
+  const relaxed = at(root, 'Cánh tay nghỉ', [0, 0, 0])
+  const farSleeve = limb(relaxed, mat, shirt, 0.155, 0.133, 'Tay áo trái')
+  const farFore = limb(relaxed, mat, skin, 0.112, 0.078, 'Tay trái')
   farSleeve([0.19, 1.342, 0.135], [0.239, 1.08, 0.151])
   farFore([0.239, 1.126, 0.149], [0.269, 0.865, 0.177])
-  const right = hand(root, mat, skin, 1)
+  const right = hand(relaxed, mat, skin, 1)
   right.palm.position.set(0.269, 0.865, 0.177)
   right.palm.rotation.set(pi / 2, 0.08, 1.04)
   const sleeve = limb(root, mat, shirt, 0.146, 0.114, 'Vai phải')
@@ -347,9 +381,11 @@ function mentor(s: Studio, e: Events, mat: T.Material) {
   e.physics.dynamic(x, z, 0.244, 0.23)
   s.bake.shadow(X(x), Z(z), 0.344, 0.315, 0.39, 0.78)
   s.bake.light(X(x), Z(z), 1.85, 0.38, [1, 0.83, 0.648])
-  function animate(t: number) {
-    const phase = t * 1.129
-    upper.rotation.x = 0.329 + 0.023 * Math.sin(phase)
+  const aim = new T.Vector3(),
+    shoulder = new T.Vector3()
+  function animate(t: number, reaction: Reaction | null = null) {
+    const phase = (reaction?.workTime ?? t) * 1.129
+    upper.rotation.set(0.329 + 0.023 * Math.sin(phase), 0, 0, 'YXZ')
     facePivot.rotation.set(
       0.106 + 0.022 * Math.cos(phase),
       -0.091 + 0.1 * Math.sin(phase * 0.65),
@@ -361,6 +397,21 @@ function mentor(s: Studio, e: Events, mat: T.Material) {
     dir.y += 0.064 * Math.sin(phase)
     dir.x += 0.061 * Math.cos(phase * 0.8)
     dir.sub(origin).normalize()
+    relaxed.rotation.y = 0
+    if (reaction) {
+      lookAtVisitor(upper, facePivot, reaction, 'mentor')
+      relaxed.rotation.y = upper.rotation.y
+      const k = T.MathUtils.smoothstep(reaction.elapsed, 0.07, 0.5)
+      shoulder.set(-0.186, 0.421, 0.031).applyQuaternion(upper.quaternion).add(upper.position)
+      origin.lerp(shoulder, k)
+      aim.copy(reaction.eye).sub(origin).normalize()
+      // Bound the reach if the player circles behind the worker.
+      const heading =
+        T.MathUtils.clamp(Math.atan2(aim.x, aim.z) - upper.rotation.y, -1.23, 1.23) + upper.rotation.y
+      const horizontal = Math.hypot(aim.x, aim.z)
+      aim.set(Math.sin(heading) * horizontal, aim.y, Math.cos(heading) * horizontal)
+      dir.lerp(aim, k).normalize()
+    }
     wrist.copy(origin).addScaledVector(dir, 0.586)
     const a = origin.toArray() as V,
       b = wrist.toArray() as V
@@ -388,6 +439,56 @@ function mentor(s: Studio, e: Events, mat: T.Material) {
 export function coworkers(s: Studio, e: Events) {
   const mat = s.shader(null, 0.145, 0, { TAILOR: 1 })
   const all = [seated(s, 0, mat), mentor(s, e, mat), seated(s, 1, mat)]
-  const animate = (t: number) => all.forEach((a) => a.animate(t))
-  return { roots: all.map((a) => a.root), animate }
+  const meta: Parameters<Events['add']>[0][] = [
+    [
+      'stare',
+      'Đầu dãy D 08',
+      'Vừa',
+      'Người đang gõ phím đột ngột dừng tay, ngẩng đầu và nhìn theo bạn.',
+      [293, 175.5, 276.1, 160.3, 1.245],
+    ],
+    [
+      'point',
+      'Đầu dãy D 08',
+      'Dễ',
+      'Người đeo kính ngừng chỉ vào màn hình, đứng thẳng và chỉ tay theo bạn.',
+      [296.5, 155, 273.9, 153.68, 1.41],
+    ],
+    [
+      'hush',
+      'Dãy D 12',
+      'Vừa',
+      'Người xem báo cáo quay sang bạn và đưa ngón tay lên môi ra hiệu im lặng.',
+      [411, 81, 418.88, 98.3, 1.204],
+    ],
+  ]
+  const focus = all.map((actor, i) => {
+    const f = new Attention(
+      actor.root.position,
+      actor.root.rotation.y,
+      [1.3, 1.613, 1.27][i],
+      [3.7, 4.15, 4.5][i],
+    )
+    e.add(
+      meta[i],
+      () => f.arm(),
+      () => {
+        f.reset()
+        actor.animate(0)
+      },
+    )
+    const head = actor.root.getObjectByName('Đầu')!
+    const hand = actor.root.getObjectByName(['Bàn tay', 'Chỉ vào màn hình', 'Ra hiệu im lặng'][i])!
+    e.checks.push(() => [+f.armed, ...head.quaternion, ...hand.position, ...hand.quaternion])
+    return f
+  })
+  const animate = (t: number, viewer: Point = entrance) =>
+    all.forEach((a, i) => a.animate(t, focus[i].sample(t, viewer)))
+  const keyboards = [0, 2].map((i) => ({
+    position: all[i].root.position,
+    get typing() {
+      return !focus[i].engaged
+    },
+  }))
+  return { roots: all.map((a) => a.root), animate, keyboards }
 }

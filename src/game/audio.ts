@@ -16,6 +16,8 @@ export class Ambience {
   private rng = randomStream(7789)
   private footSide = false
   private lastTap = -1
+  private lastKey = [-1, -1]
+  private lastStep = 0
   get state() {
     return this.ctx?.state ?? 'idle'
   }
@@ -100,6 +102,43 @@ export class Ambience {
       0.06,
     )
     this.printerPan.pan.setTargetAtTime((Math.cos(yaw) * x - Math.sin(yaw) * z) / Math.max(d, 1), t, 0.06)
+  }
+  /** Quiet keyboard transients and the sound of shoes behind glass. The
+   animation supplies contacts, so an employee who stops working falls silent. */
+  activity(
+    pos: Point,
+    yaw: number,
+    t: number,
+    sources: {
+      keyboards: { position: Point; typing: boolean }[]
+      walker: { position: Point; stepIndex: number }
+    },
+  ) {
+    if (!this.ctx || !this.active) return
+    const playAt = (target: Point, range: number, type: number) => {
+      const x = target.x - pos.x,
+        z = target.z - pos.z,
+        d = Math.hypot(x, z)
+      if (d >= range) return
+      const pan = (0.82 * (Math.cos(yaw) * x - Math.sin(yaw) * z)) / Math.max(1, d)
+      const v = (1 - d / range) ** 1.42
+      if (type === 2) {
+        this.burst(133, 0.255 * v, 0.204, pan)
+        this.burst(390, 0.058 * v, 0.105, pan, 0.031, 1.27)
+      } else {
+        this.burst((type ? 2350 : 1760) + 180 * this.rng(), 0.079 * v, 0.037, pan, 0, 2.3)
+        this.burst(type ? 735 : 512, 0.096 * v, 0.061, pan, 0.009, 1.43)
+      }
+    }
+    for (const [i, desk] of sources.keyboards.entries()) {
+      const n = Math.floor(t * (i ? 3.32 : 6.12) + 0.43 * Math.sin(4 * t + i))
+      if (this.lastKey[i] === n) continue
+      this.lastKey[i] = n
+      if (desk.typing && n % 11 < 8) playAt(desk.position, 4.8, i)
+    }
+    const { position, stepIndex } = sources.walker
+    if (stepIndex > this.lastStep && stepIndex > 0) playAt(position, 5, 2)
+    this.lastStep = stepIndex
   }
   knock(pos: Point, yaw: number, t: number) {
     const beat = Math.floor(((t + 0.035) * 3.92) / (Math.PI * 2))

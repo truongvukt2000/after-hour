@@ -3,6 +3,12 @@ import { resolve } from 'node:path'
 const folder = resolve(process.argv[2] || 'test-results/evidence')
 const file = resolve(process.argv[3] || 'test-results/doi-chieu.html')
 const texts = {
+  stare: 'Ánh nhìn rời bàn phím',
+  point: 'Ngón tay đổi hướng',
+  hush: 'Hãy im lặng',
+  'seat-swap': 'Đổi chỗ trong đêm',
+  'one-row-over': 'Tai nghe đỏ ở dãy kế bên',
+  'late-meeting': 'Cuộc họp ngoài lịch',
   wave: 'Bàn tay vẫy',
   knock: 'Sau lớp kính',
   'floor-zero': 'Tầng không',

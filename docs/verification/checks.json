@@ -1,0 +1,482 @@
+[
+  {
+    "id": "floor-zero",
+    "zone": "Sảnh A",
+    "difficulty": "Vừa",
+    "description": "Biển tầng 08 bên trái sảnh đổi thành tầng 00.",
+    "view": [
+      308,
+      248,
+      297,
+      234,
+      1.66
+    ],
+    "changed": 1750,
+    "residual": 0
+  },
+  {
+    "id": "stay",
+    "zone": "Sảnh A",
+    "difficulty": "Dễ",
+    "description": "Áp phích thứ hai bên phải chỉ còn dòng chữ ĐỪNG ĐI.",
+    "view": [
+      308,
+      231,
+      319,
+      219,
+      1.6
+    ],
+    "changed": 57051,
+    "residual": 0
+  },
+  {
+    "id": "lost-name",
+    "zone": "Phòng Mộc",
+    "difficulty": "Khó",
+    "description": "Biển 01 MỘC thành 00 MẤT.",
+    "view": [
+      424,
+      81,
+      437.5,
+      73,
+      1.73
+    ],
+    "changed": 651,
+    "residual": 0
+  },
+  {
+    "id": "pulse",
+    "zone": "Hành lang trên",
+    "difficulty": "Dễ",
+    "description": "Ba đèn phía phòng Mộc đồng loạt tắt rồi sáng theo nhịp chậm.",
+    "view": [
+      390,
+      81,
+      472,
+      81,
+      2.85
+    ],
+    "changed": 30306,
+    "residual": 0
+  },
+  {
+    "id": "backwards",
+    "zone": "Đầu dãy bên phải",
+    "difficulty": "Khó",
+    "description": "Ghế màu xanh nhạt ở đầu dãy D 09 quay lưng về bàn.",
+    "view": [
+      308,
+      175.5,
+      320.5,
+      159,
+      0.8
+    ],
+    "changed": 7733,
+    "residual": 0
+  },
+  {
+    "id": "restless",
+    "zone": "Cuối lối giữa",
+    "difficulty": "Dễ",
+    "description": "Một ghế bên phải tự trượt ra sát hành lang rồi lùi vào.",
+    "view": [
+      296.5,
+      81,
+      320.5,
+      94,
+      0.69
+    ],
+    "changed": 3707,
+    "residual": 0
+  },
+  {
+    "id": "empty-row",
+    "zone": "Hành lang trên",
+    "difficulty": "Vừa",
+    "description": "Hai ghế đầu dãy kế tiếp ở mép hành lang biến mất.",
+    "view": [
+      317,
+      81,
+      341,
+      99,
+      0.63
+    ],
+    "changed": 1060,
+    "residual": 0
+  },
+  {
+    "id": "quorum",
+    "zone": "Phòng Mộc",
+    "difficulty": "Vừa",
+    "description": "Ba ghế sát kính phòng họp đầu tiên biến mất.",
+    "view": [
+      476,
+      81,
+      476,
+      60,
+      0.77
+    ],
+    "changed": 6462,
+    "residual": 0
+  },
+  {
+    "id": "wrong-desk",
+    "zone": "Đầu dãy bên phải",
+    "difficulty": "Khó",
+    "description": "Mã bàn D 09 trên mặt trước đổi thành D 99.",
+    "view": [
+      304,
+      175.5,
+      310.5,
+      166.75,
+      0.62
+    ],
+    "changed": 239,
+    "residual": 0
+  },
+  {
+    "id": "overtime",
+    "zone": "Đầu dãy bên phải",
+    "difficulty": "Vừa",
+    "description": "Máy ở đầu dãy D 09 tự sáng, hiện màn hình khóa.",
+    "view": [
+      308,
+      175.5,
+      310.5,
+      159,
+      1.1
+    ],
+    "changed": 114248,
+    "residual": 0
+  },
+  {
+    "id": "warning",
+    "zone": "Hành lang trên",
+    "difficulty": "Dễ",
+    "description": "Màn hình khóa bên cạnh lối giữa đổi sang thông báo đỏ QUAY LẠI.",
+    "view": [
+      319,
+      81,
+      336,
+      99,
+      1.1
+    ],
+    "changed": 36542,
+    "residual": 0
+  },
+  {
+    "id": "print-job",
+    "zone": "Khu in ấn",
+    "difficulty": "Dễ",
+    "description": "Máy in trong sảnh tự quét, nhả giấy liên tục, giấy vương trên sàn.",
+    "view": [
+      308,
+      209,
+      316,
+      198,
+      0.83
+    ],
+    "changed": 329383,
+    "residual": 0
+  },
+  {
+    "id": "visitor",
+    "zone": "Phòng Mộc",
+    "difficulty": "Dễ",
+    "description": "Một người mặc vest ngồi bất động đối diện kính phòng Mộc.",
+    "view": [
+      479,
+      81,
+      479,
+      31,
+      1.28
+    ],
+    "changed": 719,
+    "residual": 0
+  },
+  {
+    "id": "eyes",
+    "zone": "Phòng Vân",
+    "difficulty": "Dễ",
+    "description": "Một đôi mắt mở to trên màn hình phòng Vân.",
+    "view": [
+      566,
+      81,
+      575,
+      21,
+      1.6
+    ],
+    "changed": 1015,
+    "residual": 0
+  },
+  {
+    "id": "hotline",
+    "zone": "Dãy D 08",
+    "difficulty": "Vừa",
+    "description": "Một điện thoại bàn đỏ kiểu cũ nằm giữa hai máy tính.",
+    "view": [
+      296.5,
+      149,
+      283,
+      136,
+      0.92
+    ],
+    "changed": 3585,
+    "residual": 0
+  },
+  {
+    "id": "archive",
+    "zone": "Dãy D 09",
+    "difficulty": "Dễ",
+    "description": "Chồng bìa hồ sơ cao quá đầu người giữa lối bàn.",
+    "view": [
+      296.5,
+      142,
+      310,
+      121,
+      1.57
+    ],
+    "changed": 12853,
+    "residual": 0
+  },
+  {
+    "id": "coffee",
+    "zone": "Dãy D 08",
+    "difficulty": "Vừa",
+    "description": "Cốc cà phê lơ lửng trên mặt bàn, những giọt nước đứng yên.",
+    "view": [
+      296.5,
+      125,
+      282,
+      106,
+      1.46
+    ],
+    "changed": 522,
+    "residual": 0
+  },
+  {
+    "id": "counterclock",
+    "zone": "Cột cạnh lối rẽ",
+    "difficulty": "Vừa",
+    "description": "Kim giây đỏ của đồng hồ ở chỗ rẽ phải chạy ngược rất nhanh.",
+    "view": [
+      332,
+      81,
+      350,
+      64,
+      1.82
+    ],
+    "changed": 402,
+    "residual": 0
+  },
+  {
+    "id": "scarlet",
+    "zone": "Góc xanh",
+    "difficulty": "Dễ",
+    "description": "Cây lớn trước vách kính chuyển thành màu đỏ thẫm.",
+    "view": [
+      490,
+      81,
+      515,
+      99,
+      1.29
+    ],
+    "changed": 10420,
+    "residual": 0
+  },
+  {
+    "id": "roots",
+    "zone": "Góc xanh",
+    "difficulty": "Vừa",
+    "description": "Chậu cây sát mặt kính mọc ngược từ trần.",
+    "view": [
+      533,
+      81,
+      546,
+      95,
+      1.7
+    ],
+    "changed": 20527,
+    "residual": 0
+  },
+  {
+    "id": "inverted",
+    "zone": "Khu phía đông",
+    "difficulty": "Vừa",
+    "description": "Biển 08 ở khu phía đông bị treo ngược.",
+    "view": [
+      576,
+      81,
+      598,
+      89,
+      1.6
+    ],
+    "changed": 11027,
+    "residual": 0
+  },
+  {
+    "id": "footprints",
+    "zone": "Hành lang trên",
+    "difficulty": "Vừa",
+    "description": "Dấu giày sẫm màu kéo dài từ cột đến phòng họp.",
+    "view": [
+      354,
+      81,
+      383,
+      81,
+      0
+    ],
+    "changed": 1491,
+    "residual": 0
+  },
+  {
+    "id": "witness",
+    "zone": "Gần cổng B",
+    "difficulty": "Dễ",
+    "description": "Sáu camera an ninh chĩa vào lối đi trước cổng B.",
+    "view": [
+      610,
+      81,
+      648,
+      81,
+      2.57
+    ],
+    "changed": 2807,
+    "residual": 0
+  },
+  {
+    "id": "lockdown",
+    "zone": "Cổng B",
+    "difficulty": "Dễ",
+    "description": "Cụm đèn báo đỏ xuất hiện ngay trước lối B.",
+    "view": [
+      651,
+      81,
+      680,
+      81,
+      2
+    ],
+    "changed": 105014,
+    "residual": 0
+  },
+  {
+    "id": "wave",
+    "zone": "Cuối dãy D 08",
+    "difficulty": "Dễ",
+    "description": "Người mặc áo đen nghiêng đầu và vẫy tay chậm, lặp đi lặp lại.",
+    "view": [
+      296.5,
+      100,
+      286.3,
+      84.35,
+      1.41
+    ],
+    "changed": 4495,
+    "residual": 0
+  },
+  {
+    "id": "knock",
+    "zone": "Kính phòng Vân",
+    "difficulty": "Dễ",
+    "description": "Người mặc áo trắng giơ bàn tay lên gõ vào kính liên tục.",
+    "view": [
+      549,
+      81,
+      555.5,
+      67.15,
+      1.45
+    ],
+    "changed": 48190,
+    "residual": 0
+  },
+  {
+    "id": "stare",
+    "zone": "Đầu dãy D 08",
+    "difficulty": "Vừa",
+    "description": "Người đang gõ phím đột ngột dừng tay, ngẩng đầu và nhìn theo bạn.",
+    "view": [
+      293,
+      175.5,
+      276.1,
+      160.3,
+      1.245
+    ],
+    "changed": 1978,
+    "residual": 0
+  },
+  {
+    "id": "point",
+    "zone": "Đầu dãy D 08",
+    "difficulty": "Dễ",
+    "description": "Người đeo kính ngừng chỉ vào màn hình, đứng thẳng và chỉ tay theo bạn.",
+    "view": [
+      296.5,
+      155,
+      273.9,
+      153.68,
+      1.41
+    ],
+    "changed": 4489,
+    "residual": 0
+  },
+  {
+    "id": "hush",
+    "zone": "Dãy D 12",
+    "difficulty": "Vừa",
+    "description": "Người xem báo cáo quay sang bạn và đưa ngón tay lên môi ra hiệu im lặng.",
+    "view": [
+      411,
+      81,
+      418.88,
+      98.3,
+      1.204
+    ],
+    "changed": 3295,
+    "residual": 0
+  },
+  {
+    "id": "seat-swap",
+    "zone": "Dãy D 10 và D 11",
+    "difficulty": "Khó",
+    "description": "Người áo vàng và người áo xanh ngọc đổi ghế cho nhau ở hai đầu dãy.",
+    "view": [
+      368.3,
+      78,
+      368.3,
+      99,
+      1.19
+    ],
+    "changed": 12068,
+    "residual": 0
+  },
+  {
+    "id": "one-row-over",
+    "zone": "Dãy D 13 và D 14",
+    "difficulty": "Vừa",
+    "description": "Người đeo tai nghe đỏ chuyển từ D 13 sang đầu dãy D 14.",
+    "view": [
+      469.3,
+      78,
+      469.3,
+      99,
+      1.16
+    ],
+    "changed": 16670,
+    "residual": 0
+  },
+  {
+    "id": "late-meeting",
+    "zone": "Phòng Mộc",
+    "difficulty": "Dễ",
+    "description": "Hai người áo tím và áo xanh lá rời khu bàn nhóm để họp trong phòng Mộc.",
+    "view": [
+      481,
+      81,
+      479,
+      49,
+      1.19
+    ],
+    "changed": 4619,
+    "residual": 0
+  }
+]

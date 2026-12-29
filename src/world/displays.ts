@@ -261,6 +261,12 @@ export function keyboardPose(index: number) {
   }
 }
 export function activeAt(i: number, j: number, side: number): WorkContent | null {
+  if (i === 9 && j === 0 && side === 1) return 'metrics'
+  if (i === 12 && j === 0 && side === 1) return 'editor'
+  if (i === 13 && j === 0 && side === 1) return 'layout'
+  if (i === 8 && j === 2) return 'sheets'
+  if (i === 7 && j === 1) return 'metrics'
+  if (i === 13 && j === 2 && side === -1) return 'editor'
   if (i === 7 && j === 4) return 'editor'
   if (i === 11 && j === 0 && side === 1) return 'metrics'
   if (i === 9 && j === 1 && side === -1) return 'sheets'

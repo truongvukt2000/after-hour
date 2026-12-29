@@ -121,7 +121,7 @@ function decorations(s: Studio, e: Events) {
     [602, 26],
     [652, 108],
     [328, 263],
-    [414, 63],
+    [425, 60],
     [184, 39],
   ].entries()) {
     const pot = s.at(X(x), 0, Z(z))

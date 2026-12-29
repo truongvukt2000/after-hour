@@ -148,8 +148,31 @@ Object.assign(rowTwelve, { x: 418.88, z: 98.3, yaw: 1.286 })
 export const occupiedSeats = [rowEight, rowTwelve]
 for (const x of rear)
   for (const s of [-1, 1]) for (const z of [199, 215]) seat(x + s * 13.6, z, (s * Math.PI) / 2, 'desk')
-for (const x of islands)
-  for (const s of [-1, 1]) for (const z of [28, 46, 63]) seat(x + s * 14, z, (s * Math.PI) / 2, 'team')
+for (const [i, x] of islands.entries())
+  for (const s of [-1, 1])
+    for (const [j, z] of [28, 46, 63].entries())
+      seat(x + s * 14, z, (s * Math.PI) / 2, 'team', 'team-' + i + '-' + s + '-' + j)
+
+// These stations have chairs pulled up to the keyboard. Their rendering and
+// collision share a single placement, including the alternate seat at D 14.
+export const nightSeats = [
+  'desk-9-1-0',
+  'desk-10-1-0',
+  'desk-12-1-0',
+  'team-4-1-2',
+  'team-5-1-2',
+  'desk-8-1-2',
+  'desk-7--1-1',
+  'desk-6-1-4',
+  'team-3--1-1',
+  'desk-13--1-2',
+] as const
+export const spareSeat = 'desk-13-1-0'
+for (const key of [...nightSeats, spareSeat]) {
+  const chair = seats.find((p) => p.key === key)!
+  const single = key.startsWith('desk-8-') || key.startsWith('desk-7-')
+  chair.x -= Math.sign(chair.yaw) * (chair.kind === 'team' ? 2.8 : single ? 3.35 : 3.05)
+}
 for (const [i, [x, z, r, b]] of tables.entries()) {
   const k = i >= 6 ? 'lounge' : 'conference'
   if (i <= 2) {

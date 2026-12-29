@@ -37,7 +37,7 @@ const quality = async (p: Page) => {
   await p.click('[data-quality="low"]')
   await button(p, 'close').click()
 }
-test('Five coworkers in the memory round, gestures reset, city and sprint-only camera motion', async ({
+test('Fifteen coworkers in the memory round, gestures reset, city and sprint-only camera motion', async ({
   page,
 }) => {
   await load(page)
@@ -50,7 +50,7 @@ test('Five coworkers in the memory round, gestures reset, city and sprint-only c
   const office = await page.evaluate(() => {
     const g = window.afterHours!,
       o = g.office,
-      crew = o.people.slice(2)
+      crew = o.people.slice(2, 5)
     function gestures(t: number) {
       o.clock(t)
       return crew.map((a, i) => {
@@ -80,8 +80,8 @@ test('Five coworkers in the memory round, gestures reset, city and sprint-only c
       reset,
     }
   })
-  expect(office.names).toHaveLength(5)
-  expect(office.names.slice(2)).toEqual([
+  expect(office.names).toHaveLength(15)
+  expect(office.names.slice(2, 5)).toEqual([
     'D 08 · Lập trình',
     'D 08 · Hướng dẫn',
     'D 12 · Phân tích dữ liệu',
@@ -117,6 +117,142 @@ test('Five coworkers in the memory round, gestures reset, city and sprint-only c
   expect(sprint.maxRoll).toBeGreaterThan(0.001)
   expect(sprint.maxRise).toBeGreaterThan(0.012)
   expect(released.maxRoll + released.maxRise).toEqual(0)
+})
+test('Nearby gestures track the actual player, office patrol pauses to knock and seat changes reset', async ({
+  page,
+}) => {
+  await load(page)
+  await start(page)
+  const report = await page.evaluate(() => {
+    const g = window.afterHours!,
+      o = g.office
+    const pos = (x: number, z: number) => ({ x: (x - 296.5) * 0.11, z: (z - 81) * 0.11 })
+    const begin = (id: string | null) => {
+      g.scenario(id)
+      g.debugHold = true
+      g.player.release()
+    }
+    const tick = (seconds: number) => {
+      for (let i = 0; i < Math.round(seconds * 60); i++) g.update(1 / 60)
+    }
+    const [polo, visitor, coder, mentor, analyst, ...extra] = o.people
+    const zero = () => coder.position.clone().setScalar(0)
+    const finger = coder.getObjectByName('Ngón 0')!
+    const direction = (obj: typeof finger) => {
+      const v = obj.getWorldDirection(zero())
+      const camera = zero().set(g.player.position.x, 1.62, g.player.position.z)
+      return v.dot(camera.sub(obj.getWorldPosition(zero())).normalize())
+    }
+    const head = coder.getObjectByName('Đầu')!
+    begin('stare')
+    tick(0.25)
+    const work = finger.rotation.x
+    tick(0.3)
+    const activeAtDistance = Math.abs(work - finger.rotation.x)
+    g.player.position = pos(296.5, 175.5)
+    tick(0.65)
+    const freeze = finger.rotation.x,
+      first = head.getWorldDirection(zero()),
+      front = direction(head)
+    g.player.position = pos(296.5, 138)
+    tick(0.92)
+    const second = head.getWorldDirection(zero()),
+      left = direction(head)
+    const still =
+      finger.rotation.x === freeze && !o.activity.keyboards[0].typing && o.activity.keyboards[1].typing
+    begin('point')
+    const point = mentor.getObjectByName('Chỉ vào màn hình')!
+    g.player.position = pos(296.5, 174)
+    tick(0.78)
+    const a = direction(point),
+      from = point.getWorldDirection(zero())
+    g.player.position = pos(296.5, 136)
+    tick(0.65)
+    const b = direction(point),
+      to = point.getWorldDirection(zero())
+    begin('hush')
+    const palm = analyst.getObjectByName('Ra hiệu im lặng')!
+    const face = analyst.getObjectByName('Đầu')!
+    const before = palm.getWorldPosition(zero()).y
+    const hush = (x: number) => {
+      g.player.position = pos(x, 81)
+      tick(1)
+      const lip = face.localToWorld(zero().set(0, -0.057, 0.111))
+      const pad = palm.localToWorld(zero().set(0.028, 0.001, 0.118))
+      return [palm.getWorldPosition(zero()).y - before, lip.distanceTo(pad)]
+    }
+    const signals = [hush(401), hush(424)]
+    begin(null)
+    const start = visitor.position.x
+    const feet = [visitor.getObjectByName('Giày trái')!, visitor.getObjectByName('Giày phải')!]
+    const feetMoved: number[] = []
+    for (let n = 0; n < 42; n++) {
+      tick(0.1)
+      feetMoved.push(Math.abs(feet[0].getWorldPosition(zero()).y - feet[1].getWorldPosition(zero()).y))
+    }
+    const dist = Math.abs(start - visitor.position.x)
+    begin('knock')
+    const dock = visitor.position.clone()
+    const gesture = visitor.children.map((n) => n.quaternion.clone())
+    tick(2)
+    const staysAtGlass =
+      visitor.position.distanceTo(dock) < 0.0001 &&
+      gesture.some((q, i) => q.angleTo(visitor.children[i].quaternion) > 0.015)
+    begin(null)
+    const initial = visitor.position.x === start
+    const seats = () => extra.map((n) => n.userData.seat as string)
+    const base = seats()
+    const plans = ['seat-swap', 'one-row-over', 'late-meeting'].map((id) => {
+      begin(id)
+      const after = seats()
+      tick(2)
+      const occupied = new Set(after).size
+      const unchanged = JSON.stringify(seats()) === JSON.stringify(after)
+      begin(null)
+      return {
+        occupied,
+        unchanged,
+        restored: JSON.stringify(seats()) === JSON.stringify(base),
+        moved: after.filter((key, i) => key !== base[i]).length,
+      }
+    })
+    g.start()
+    g.debugHold = true
+    return {
+      activeAtDistance,
+      front,
+      left,
+      still,
+      turn: first.angleTo(second),
+      a,
+      b,
+      armTurn: from.angleTo(to),
+      signals,
+      dist,
+      step: Math.max(...feetMoved),
+      staysAtGlass,
+      initial,
+      plans,
+      clear:
+        g.run.phase === 'intro' &&
+        !g.engine.current &&
+        polo.visible &&
+        o.activity.keyboards.every((k) => k.typing),
+    }
+  })
+  expect(report.activeAtDistance).toBeGreaterThan(0.01)
+  expect(report.still).toBeTruthy()
+  expect(Math.min(report.front, report.left, report.a, report.b)).toBeGreaterThan(0.982)
+  expect(Math.min(report.turn, report.armTurn)).toBeGreaterThan(1.05)
+  for (const [lift, error] of report.signals) {
+    expect(lift).toBeGreaterThan(0.235)
+    expect(error).toBeLessThan(0.006)
+  }
+  expect(report.dist).toBeGreaterThan(2.2)
+  expect(report.step).toBeGreaterThan(0.04)
+  expect(report.initial && report.staysAtGlass && report.clear).toBeTruthy()
+  expect(report.plans.map((p) => p.moved)).toEqual([2, 1, 2])
+  expect(report.plans.every((p) => p.occupied === 10 && p.restored && p.unchanged)).toBeTruthy()
 })
 test('Standalone HTML runs offline, menus, settings, pause, resume and restart', async ({ page }) => {
   await page.route(/^https?:/, (r) => r.abort())
@@ -291,8 +427,19 @@ test('All real effects change pixels from the route, and every reset restores th
       view: g.office.events.views.get(a.id)!,
     }))
   })
-  expect(effects.length).toBeGreaterThanOrEqual(26)
-  expect(effects.map((a) => a.id)).toEqual(expect.arrayContaining(['wave', 'knock']))
+  expect(effects.length).toBeGreaterThanOrEqual(32)
+  expect(effects.map((a) => a.id)).toEqual(
+    expect.arrayContaining([
+      'wave',
+      'knock',
+      'stare',
+      'point',
+      'hush',
+      'seat-swap',
+      'one-row-over',
+      'late-meeting',
+    ]),
+  )
   const out = []
   if (process.env.EVIDENCE) mkdirSync('test-results/evidence', { recursive: true })
   for (const a of effects) {
@@ -312,15 +459,23 @@ test('All real effects change pixels from the route, and every reset restores th
           c.drawImage(g.renderer.canvas, 0, 0)
           return c.getImageData(0, 0, 960, 540).data
         }
+        const interactive = ['stare', 'point', 'hush'].includes(id)
+        // Compare ambient and abnormal frames at the same time and viewer position.
+        const t = interactive ? 1.15 : 0.25
+        s.clock(t, g.player.position)
         const normal = s.events.signature()
         const first = snap()
         const before = photo ? can.toDataURL('image/jpeg', 0.9) : ''
         g.engine.activate(id)
-        g.engine.update(0.25)
+        s.clock(0, g.player.position)
+        g.engine.update(t)
+        s.clock(t, g.player.position)
         const effect = snap()
         const url = photo ? can.toDataURL('image/jpeg', 0.87) : ''
         g.engine.update(3.77)
+        s.clock(t + 3.77, g.player.position)
         g.engine.clear()
+        s.clock(t, g.player.position)
         const reset = snap()
         let changed = 0,
           residual = 0

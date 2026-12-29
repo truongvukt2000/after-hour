@@ -1,82 +1,13 @@
+import { Cloth } from './cloth'
+import { walkingRig, patrolSample } from './patrol'
 import * as T from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { head } from './portrait'
 import { type Studio } from './studio'
 import { type Events } from './events'
 import { X, Z } from './plan'
 
 type V = [number, number, number]
-type Section = [height: number, width: number, depth: number, offset?: number]
 const black = 0x1c2025
-// One merged mesh per articulated segment. Profiles start at the lower end.
-export class Cloth {
-  pieces: T.BufferGeometry[] = []
-  add(g: T.BufferGeometry, c: number, p: V = [0, 0, 0], rot: V = [0, 0, 0]) {
-    const geo = g.index ? g.toNonIndexed() : g
-    const rgb = new T.Color().setRGB(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255)
-    const cols = new Float32Array(geo.getAttribute('position').count * 3)
-    for (let i = 0; i < cols.length; i += 3) {
-      cols[i] = rgb.r
-      cols[i + 1] = rgb.g
-      cols[i + 2] = rgb.b
-    }
-    geo.setAttribute('tones', new T.BufferAttribute(cols, 3))
-    geo.deleteAttribute('uv')
-    geo.applyQuaternion(new T.Quaternion().setFromEuler(new T.Euler(...rot, 'YXZ')))
-    geo.translate(...p)
-    this.pieces.push(geo)
-    return this
-  }
-  orb(c: number, p: V, size: V, rot?: V) {
-    return this.add(new T.SphereGeometry(0.5, 14, 10).scale(...size), c, p, rot)
-  }
-  box(c: number, p: V, size: V, rot?: V) {
-    return this.add(new T.BoxGeometry(...size), c, p, rot)
-  }
-  strip(c: number, a: V, b: V, w: number) {
-    const d = new T.Vector3(...b).sub(new T.Vector3(...a))
-    const h = d.length(),
-      m = new T.Vector3(...a).lerp(new T.Vector3(...b), 0.5)
-    const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())
-    return this.add(new T.BoxGeometry(w, h + 0.004, 0.005).applyQuaternion(q), c, m.toArray())
-  }
-  patch(c: number, a: V, b: V, d: V) {
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.Float32BufferAttribute([...a, ...b, ...d, ...a, ...d, ...b], 3))
-    geo.computeVertexNormals()
-    return this.add(geo, c)
-  }
-  form(c: number, rows: Section[], x = 0, wrinkle = 0) {
-    const geo = new T.BufferGeometry(),
-      pos: number[] = [],
-      inds: number[] = [],
-      sides = 30
-    rows.forEach(([y, w, d, z], j) => {
-      for (let i = 0; i < sides; i++) {
-        const u = (i / sides) * 2 * Math.PI
-        const fold = (Math.sin(11 * u + 4 * y) + 0.4 * Math.sin(17 * u - 13 * y)) * wrinkle
-        pos.push(x + Math.sin(u) * (w * 0.5 + fold), y, (z || 0) + Math.cos(u) * (d * 0.5 + fold))
-        if (j > 0) {
-          const l = (j - 1) * sides + i,
-            r = (j - 1) * sides + ((i + 1) % sides)
-          inds.push(l, r, l + sides, l + sides, r, r + sides)
-        }
-      }
-    })
-    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-    geo.setIndex(inds)
-    geo.computeVertexNormals()
-    return this.add(geo, c)
-  }
-  join(parent: T.Object3D, mat: T.Material, p: V = [0, 0, 0]) {
-    const g = mergeGeometries(this.pieces, false)
-    const mesh = new T.Mesh(g, mat)
-    mesh.position.set(...p)
-    parent.add(mesh)
-    return mesh
-  }
-}
-
 function person(s: Studio, e: Events, i: 0 | 1) {
   const front = i === 0
   const x = front ? 286.3 : 555.5,
@@ -131,28 +62,30 @@ function person(s: Studio, e: Events, i: 0 | 1) {
   torso.box(0x8e9496, [0, 0.924, 0.127], [0.066, 0.033, 0.009])
   for (const side of [-1, 1]) {
     const x = side * 0.098
-    torso.form(
-      pants,
-      [
-        [0.087, 0.144, 0.15, -0.006],
-        [0.124, 0.158, 0.164, 0.004],
-        [0.153, 0.147, 0.142, -0.002],
-        [0.31, 0.15, 0.169, -0.008],
-        [0.417, 0.152, 0.165, 0.018],
-        [0.454, 0.153, 0.189, 0.014],
-        [0.487, 0.162, 0.188],
-        [0.611, 0.166, 0.191],
-        [0.787, 0.186, 0.209],
-        [0.84, 0.179, 0.184],
-      ],
-      x,
-      0.0034,
-    )
-    torso
-      .orb(shoe, [x, 0.08, 0.036], [0.133, 0.132, 0.267], [0, side * 0.14, 0])
-      .orb(0x12161b, [x, 0.033, 0.04], [0.139, 0.056, 0.286], [0, side * 0.14, 0])
-    for (let j = 0; j < 4; j++)
-      torso.box(0x565756, [x, 0.134 - j * 0.004, 0.036 + j * 0.015], [0.068, 0.006, 0.007])
+    if (front) {
+      torso.form(
+        pants,
+        [
+          [0.087, 0.144, 0.15, -0.006],
+          [0.124, 0.158, 0.164, 0.004],
+          [0.153, 0.147, 0.142, -0.002],
+          [0.31, 0.15, 0.169, -0.008],
+          [0.417, 0.152, 0.165, 0.018],
+          [0.454, 0.153, 0.189, 0.014],
+          [0.487, 0.162, 0.188],
+          [0.611, 0.166, 0.191],
+          [0.787, 0.186, 0.209],
+          [0.84, 0.179, 0.184],
+        ],
+        x,
+        0.0034,
+      )
+      torso
+        .orb(shoe, [x, 0.08, 0.036], [0.133, 0.132, 0.267], [0, side * 0.14, 0])
+        .orb(0x12161b, [x, 0.033, 0.04], [0.139, 0.056, 0.286], [0, side * 0.14, 0])
+      for (let j = 0; j < 4; j++)
+        torso.box(0x565756, [x, 0.134 - j * 0.004, 0.036 + j * 0.015], [0.068, 0.006, 0.007])
+    }
     const a: V = [side * 0.022, 1.408, 0.141],
       b: V = [side * 0.071, 1.512, 0.031]
     const c: V = [side * 0.114, 1.396, 0.131],
@@ -184,6 +117,8 @@ function person(s: Studio, e: Events, i: 0 | 1) {
   for (let j = 0; j < (front ? 2 : 6); j++)
     torso.orb(front ? 0xa6aaad : 0xc1cace, [0, 1.355 - j * 0.071, 0.14], [0.012, 0.012, 0.008])
   torso.join(root, mat)
+  const step = front ? null : walkingRig(root, mat, pants, shoe)
+  const body = e.physics.dynamic(x, z, 0.24, 0.24)
   const pivot = new T.Group()
   pivot.position.set(0, 1.625, 0.035)
   root.add(pivot)
@@ -297,6 +232,38 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     }
   }
   normal()
+  let unusual = false
+  const walker = { position: root.position, stepIndex: 0 }
+  function move(x: number, dy: number, yaw: number) {
+    root.position.x = x
+    root.position.y = 0.012 + dy
+    root.rotation.y = yaw
+    body.l = x - 0.24
+    body.r = x + 0.24
+  }
+  function animate(t: number) {
+    if (!step || unusual) return
+    normal()
+    const pose = patrolSample(t)
+    move(pose.x, pose.bob, pose.yaw)
+    step(pose)
+    walker.stepIndex = pose.stepIndex
+    // The free arm swings opposite the leading leg. Keep the clipboard anchored.
+    arms[1].arm.rotation.x += 0.285 * pose.swing
+    arms[1].fore.rotation.x -= 0.055 * Math.abs(pose.swing)
+    pivot.rotation.set(
+      0.024 + 0.042 * Math.cos(1.45 * t),
+      -0.35 * pose.yaw + 0.105 * Math.sin(t * 1.63),
+      0.033,
+      'YXZ',
+    )
+  }
+  function release() {
+    unusual = false
+    normal()
+    animate(0)
+  }
+  release()
   const acting = (t: number) => {
     normal()
     const { arm, fore, hand, side } = arms[front ? 0 : 1]
@@ -319,22 +286,40 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     : ['knock', 'Kính phòng Vân', 'Người mặc áo trắng giơ bàn tay lên gõ vào kính liên tục.']
   e.add(
     [meta[0], meta[1], 'Dễ', meta[2], front ? [296.5, 100, x, z, 1.41] : [549, 81, x, z, 1.45]],
-    () => acting(0),
-    normal,
+    () => {
+      unusual = true
+      walker.stepIndex = -1
+      if (step) {
+        move(X(x), 0, -0.45)
+        step()
+      }
+      acting(0)
+    },
+    release,
     acting,
   )
   e.checks.push(() => [
+    ...root.position,
+    root.rotation.y,
+    body.l,
+    body.r,
+    +unusual,
     pivot.rotation.x,
     pivot.rotation.y,
     pivot.rotation.z,
     ...arms.flatMap(({ arm, fore, hand }) => [...arm.quaternion, ...fore.quaternion, ...hand.quaternion]),
   ])
   s.bake.light(X(x), Z(z), 2.2, front ? 0.134 : 0.402, [1, 0.815, 0.765])
-  s.bake.shadow(X(x), Z(z), 0.38, 0.24, 0.47, 0.71)
-  for (const side of [-1, 1]) s.bake.shadow(X(x) + side * 0.087, Z(z), 0.092, 0.18, 0.134, 0.78)
-  e.physics.dynamic(x, z, 0.24, 0.24)
-  return root
+  if (front) {
+    s.bake.shadow(X(x), Z(z), 0.38, 0.24, 0.47, 0.71)
+    for (const side of [-1, 1]) s.bake.shadow(X(x) + side * 0.087, Z(z), 0.092, 0.18, 0.134, 0.78)
+  } else {
+    s.bake.light(X(568), Z(z), 2.13, 0.39, [0.96, 0.89, 0.82])
+  }
+  return { root, animate, walker }
 }
 export function staff(s: Studio, e: Events) {
-  return [person(s, e, 0), person(s, e, 1)]
+  const polo = person(s, e, 0),
+    visitor = person(s, e, 1)
+  return { people: [polo.root, visitor.root], animate: visitor.animate, walker: visitor.walker }
 }
