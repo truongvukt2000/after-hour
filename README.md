@@ -87,7 +87,7 @@ npm run build
 npm run preview
 ```
 
-Build kiểm tra TypeScript trước, rồi Vite đóng gói script, CSS, ảnh và phông chữ vào `dist/index.html`. Tải tệp này vào thư mục web công khai trên dịch vụ hosting tĩnh, giữ tên `index.html`. Không cần API, máy chủ ứng dụng, CDN hay cấu hình route. Nếu dùng iframe, cho phép pointer lock và toàn màn hình. Nếu website có CSP, cấu hình cho script và style nội tuyến của bản build cùng ảnh, phông chữ dạng data URL. Bản bàn giao chưa được tải lên hosting công khai.
+Build kiểm tra TypeScript trước, rồi Vite đóng gói script, CSS, ảnh và phông chữ vào `dist/index.html`. Hãy giữ bản có ảnh gốc trên máy nếu chưa có sự đồng ý của người trong ảnh. Không cần API, máy chủ ứng dụng, CDN hay cấu hình route. Nếu dùng iframe, cho phép pointer lock và toàn màn hình. Nếu website có CSP, cấu hình cho script và style nội tuyến của bản build cùng ảnh, phông chữ dạng data URL.
 
 ### Chế độ kiểm thử
 
