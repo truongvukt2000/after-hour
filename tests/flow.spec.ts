@@ -1,0 +1,424 @@
+import { test, expect, type Page } from '@playwright/test'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import { writeFileSync, mkdirSync } from 'node:fs'
+import { viewpoint } from '../src/world/events'
+import type { Game } from '../src/game/game'
+declare global {
+  interface Window {
+    afterHours?: Game
+  }
+}
+
+const errors = new Map<Page, string[]>()
+test.beforeEach(async ({ page }) => {
+  const list: string[] = []
+  errors.set(page, list)
+  page.on('pageerror', (e) => list.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') list.push(m.text())
+  })
+})
+test.afterEach(async ({ page }) => {
+  expect(errors.get(page)).toEqual([])
+})
+const button = (p: Page, a: string) => p.locator('[data-do="' + a + '"]:visible').first()
+async function load(p: Page, debug = true) {
+  await p.goto(debug ? '/?debug=1' : '/')
+  await p.waitForSelector('body[data-ready]')
+  if (debug) await p.click('#resumeDev')
+}
+async function start(p: Page) {
+  await button(p, 'play').click()
+  await expect(p.locator('#hud')).toBeVisible()
+}
+const quality = async (p: Page) => {
+  await button(p, 'settings').click()
+  await p.click('[data-quality="low"]')
+  await button(p, 'close').click()
+}
+test('Five coworkers in the memory round, gestures reset, city and sprint-only camera motion', async ({
+  page,
+}) => {
+  await load(page)
+  await start(page)
+  await page.evaluate(() => {
+    const g = window.afterHours!
+    g.debugHold = true
+    g.player.reset()
+  })
+  const office = await page.evaluate(() => {
+    const g = window.afterHours!,
+      o = g.office,
+      crew = o.people.slice(2)
+    function gestures(t: number) {
+      o.clock(t)
+      return crew.map((a, i) => {
+        a.updateMatrixWorld(true)
+        return [
+          ...a.getObjectByName('Đầu')!.matrixWorld.elements,
+          ...a.getObjectByName(i === 1 ? 'Chỉ vào màn hình' : 'Ngón 0')!.matrixWorld.elements,
+        ]
+      })
+    }
+    const initial = gestures(0),
+      next = gestures(1.2),
+      reset = gestures(0)
+    return {
+      names: o.people.filter((x) => x.visible).map((x) => x.name),
+      phase: g.run.phase,
+      normal: !g.engine.current,
+      city: ['Bờ sông · lớp đường chân trời', 'Tháp văn phòng · lớp gần', 'Kính mặt bắc'].every(
+        (name) => o.s.scene.getObjectByName(name)?.visible,
+      ),
+      moves: initial.every(
+        (pose, i) =>
+          pose.slice(0, 16).some((v, j) => Math.abs(v - next[i][j]) > 0.001) &&
+          pose.slice(16).some((v, j) => Math.abs(v - next[i][j + 16]) > 0.001),
+      ),
+      initial,
+      reset,
+    }
+  })
+  expect(office.names).toHaveLength(5)
+  expect(office.names.slice(2)).toEqual([
+    'D 08 · Lập trình',
+    'D 08 · Hướng dẫn',
+    'D 12 · Phân tích dữ liệu',
+  ])
+  expect(office.phase).toBe('intro')
+  expect(office.normal && office.moves && office.city).toBe(true)
+  expect(office.initial).toEqual(office.reset)
+  const sample = () =>
+    page.evaluate(() => {
+      const g = window.afterHours!,
+        cam = g.renderer.camera,
+        z = g.player.position.z
+      let maxRoll = 0,
+        maxRise = 0
+      for (let k = 0; k < 26; k++) {
+        g.update(1 / 60)
+        maxRoll = Math.max(maxRoll, Math.abs(cam.rotation.z))
+        maxRise = Math.max(maxRise, Math.abs(cam.position.y - 1.62))
+      }
+      g.draw()
+      return { maxRoll, maxRise, travel: z - g.player.position.z }
+    })
+  await page.keyboard.down('w')
+  const walk = await sample()
+  await page.keyboard.down('ShiftLeft')
+  const sprint = await sample()
+  await page.keyboard.up('ShiftLeft')
+  const released = await sample()
+  await page.keyboard.up('w')
+  expect(walk.travel).toBeGreaterThan(0.8)
+  expect(walk.maxRoll + walk.maxRise).toEqual(0)
+  expect(sprint.travel).toBeGreaterThan(1.6 * walk.travel)
+  expect(sprint.maxRoll).toBeGreaterThan(0.001)
+  expect(sprint.maxRise).toBeGreaterThan(0.012)
+  expect(released.maxRoll + released.maxRise).toEqual(0)
+})
+test('Standalone HTML runs offline, menus, settings, pause, resume and restart', async ({ page }) => {
+  await page.route(/^https?:/, (r) => r.abort())
+  await page.goto(pathToFileURL(resolve('dist/index.html')).href)
+  await page.waitForSelector('body[data-ready]')
+  expect(await page.evaluate(() => !window.afterHours)).toBe(true)
+  await expect(page.locator('#dev')).toHaveCount(0)
+  await button(page, 'instructions').click()
+  await expect(page.locator('.plan')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await button(page, 'settings').click()
+  await page.locator('#sensitivity').fill('140')
+  await page.locator('#volume').fill('28')
+  await page.locator('#bob').uncheck()
+  await page.locator('[data-quality=low]').click()
+  await button(page, 'close').click()
+  await page.reload()
+  await page.waitForSelector('body[data-ready]')
+  await button(page, 'settings').click()
+  await expect(page.locator('#sensitivity')).toHaveValue('140')
+  await expect(page.locator('#volume')).toHaveValue('28')
+  await expect(page.locator('#bob')).not.toBeChecked()
+  await expect(page.locator('[data-quality=low]')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'close').click()
+  await button(page, 'sound').click()
+  await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false')
+  await button(page, 'sound').click()
+  await start(page)
+  await page.waitForFunction(() => document.pointerLockElement?.id === 'world')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#pause')).toBeVisible()
+  await button(page, 'continue').click()
+  await expect(page.locator('#hud')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await button(page, 'restart').click()
+  await expect(page.locator('#notice')).toContainText('Lượt ghi nhớ')
+  await page.keyboard.press('Escape')
+  await button(page, 'quit').click()
+  await expect(page.locator('#main')).toBeVisible()
+})
+test('Desktop, physical keyboard and mouse cover the L route to B, zero points and return to A', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await load(page)
+  if (!process.env.EDGE) await quality(page)
+  const box = (await button(page, 'play').boundingBox())!
+  await start(page)
+  await page.waitForFunction(() => document.pointerLockElement?.id === 'world')
+  await page.waitForTimeout(850)
+  expect(await page.evaluate(() => window.afterHours!.sound.state)).toBe('running')
+  await page.keyboard.down('s')
+  await page.waitForTimeout(1120)
+  await page.keyboard.up('s')
+  expect(
+    await page.evaluate(() => [
+      window.afterHours!.gates.armed,
+      window.afterHours!.run.round,
+      window.afterHours!.run.locked,
+    ]),
+  ).toEqual([false, 0, false])
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('w')
+  await page.waitForFunction(() => window.afterHours!.player.position.z < 10.96, null, { timeout: 9500 })
+  await page.keyboard.up('w')
+  await page.keyboard.up('Shift')
+  await page.waitForTimeout(250)
+  await page.keyboard.down('a')
+  await page.waitForFunction(() => window.afterHours!.player.position.x < 0.21, null, { timeout: 5000 })
+  await page.keyboard.up('a')
+  await page.waitForTimeout(240)
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('w')
+  await page.waitForFunction(() => window.afterHours!.player.position.z < 0.34, null, { timeout: 9500 })
+  await page.keyboard.up('w')
+  await page.keyboard.up('Shift')
+  await page.waitForTimeout(270)
+  await page.mouse.move(box.x + box.width / 2 + 766, box.y + box.height / 2, { steps: 10 })
+  await page.waitForTimeout(180)
+  expect(await page.evaluate(() => Math.abs(window.afterHours!.player.yaw + Math.PI / 2))).toBeLessThan(
+    0.01,
+  )
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('w')
+  await page.waitForFunction(
+    () => window.afterHours!.run.phase === 'round' && !window.afterHours!.transition,
+    null,
+    { timeout: 32000 },
+  )
+  await page.keyboard.up('w')
+  await page.keyboard.up('Shift')
+  const a = await page.evaluate(() => {
+    const g = window.afterHours!
+    return [g.run.progress, g.run.round, g.run.anomaly]
+  })
+  expect(a.slice(0, 2)).toEqual([0, 1])
+  await page.keyboard.down('w')
+  await page.waitForFunction(() => window.afterHours!.gates.armed)
+  await page.keyboard.up('w')
+  await page.keyboard.down('s')
+  await page.waitForFunction(() => !!window.afterHours!.transition)
+  await page.keyboard.up('s')
+  await page.waitForFunction(() => !window.afterHours!.transition)
+  expect(
+    await page.evaluate(() => [window.afterHours!.run.progress, window.afterHours!.run.round]),
+  ).toEqual([a[2] ? 1 : 0, 2])
+})
+test('Gate truth table, one transition per crossing, 8 verified decisions and real exit', async ({
+  page,
+}) => {
+  await load(page)
+  await quality(page)
+  await start(page)
+  const scenario = async (id: string | null, progress: number) => {
+    await page.evaluate(({ id, progress }) => window.afterHours!.scenario(id, progress), { id, progress })
+  }
+  // Move only the long approaches closer. Decisions must still come from a swept crossing.
+  const cross = async (a: boolean, win = false) => {
+    await page.evaluate((a) => {
+      const g = window.afterHours!
+      if (a) {
+        g.player.position.z = 16 // expire the spawn protection by physically leaving the zone
+        g.update(0.016)
+        g.player.position.z = 19.82
+      } else g.player.position = { x: 42.23, z: 0 }
+    }, a)
+    const key = a ? 's' : 'd'
+    await page.keyboard.down(key)
+    await page.waitForFunction(() => !!window.afterHours!.transition, null, { timeout: 8500 })
+    await page.keyboard.up(key)
+    await page.waitForFunction(() => !window.afterHours!.transition)
+    if (!win) expect(await page.evaluate(() => window.afterHours!.gates.armed)).toBe(false)
+    return page.evaluate(() => window.afterHours!.run.progress)
+  }
+  for (const a of [false, true])
+    for (const anomaly of [false, true]) {
+      await scenario(anomaly ? 'print-job' : null, 4)
+      expect(await cross(a)).toBe(a === anomaly ? 5 : 0)
+      expect(await page.evaluate(() => window.afterHours!.run.round)).toBe(2)
+    }
+  await scenario('visitor', 0)
+  for (let i = 1; i <= 8; i++) {
+    const a = await page.evaluate(() => !!window.afterHours!.run.anomaly)
+    expect(await cross(a, i === 8)).toBe(i)
+  }
+  await expect(page.locator('#win')).toBeVisible()
+  expect(
+    await page.evaluate(() => [window.afterHours!.run.phase, window.afterHours!.run.progress]),
+  ).toEqual(['won', 8])
+  await button(page, 'restart').click()
+  expect(
+    await page.evaluate(() => {
+      const g = window.afterHours!
+      return [g.run.phase, g.run.progress, g.engine.current, g.gates.armed]
+    }),
+  ).toEqual(['intro', 0, null, false])
+})
+test('All real effects change pixels from the route, and every reset restores the same frame', async ({
+  page,
+}) => {
+  test.setTimeout(150000)
+  await page.setViewportSize({ width: 960, height: 540 })
+  await load(page)
+  const effects = await page.evaluate(() => {
+    const g = window.afterHours!
+    g.debugHold = true
+    return g.engine.items.map((a) => ({
+      id: a.id,
+      zone: a.zone,
+      difficulty: a.difficulty,
+      description: a.description,
+      view: g.office.events.views.get(a.id)!,
+    }))
+  })
+  expect(effects.length).toBeGreaterThanOrEqual(26)
+  expect(effects.map((a) => a.id)).toEqual(expect.arrayContaining(['wave', 'knock']))
+  const out = []
+  if (process.env.EVIDENCE) mkdirSync('test-results/evidence', { recursive: true })
+  for (const a of effects) {
+    const v = viewpoint(a.view)
+    const results = await page.evaluate(
+      ({ id, v, photo }) => {
+        const g = window.afterHours!,
+          s = g.office
+        const can = document.createElement('canvas')
+        can.width = 960
+        can.height = 540
+        const c = can.getContext('2d', { willReadFrequently: true })!
+        Object.assign(g.player, { yaw: v.yaw, pitch: v.pitch, position: { x: v.x, z: v.z } })
+        g.player.sync(g.renderer.camera)
+        const snap = () => {
+          g.renderer.draw(0)
+          c.drawImage(g.renderer.canvas, 0, 0)
+          return c.getImageData(0, 0, 960, 540).data
+        }
+        const normal = s.events.signature()
+        const first = snap()
+        const before = photo ? can.toDataURL('image/jpeg', 0.9) : ''
+        g.engine.activate(id)
+        g.engine.update(0.25)
+        const effect = snap()
+        const url = photo ? can.toDataURL('image/jpeg', 0.87) : ''
+        g.engine.update(3.77)
+        g.engine.clear()
+        const reset = snap()
+        let changed = 0,
+          residual = 0
+        for (let i = 0; i < first.length; i += 4) {
+          let d = 0,
+            r = 0
+          for (let j = 0; j < 3; j++) {
+            d += Math.abs(first[i + j] - effect[i + j])
+            r += Math.abs(first[i + j] - reset[i + j])
+          }
+          if (d > 54) changed++
+          if (r > 6) residual++
+        }
+        return { changed, residual, restored: normal === s.events.signature(), url, before }
+      },
+      { id: a.id, v, photo: !!process.env.EVIDENCE },
+    )
+    const { changed, residual, restored, url, before } = results
+    expect(restored, a.id).toBe(true)
+    expect(changed, a.id).toBeGreaterThan(60)
+    expect(residual, a.id).toBeLessThan(6)
+    if (before)
+      writeFileSync(
+        'test-results/evidence/' + a.id + '-normal.jpg',
+        Buffer.from(before.split(',')[1], 'base64'),
+      )
+    if (url)
+      writeFileSync('test-results/evidence/' + a.id + '.jpg', Buffer.from(url.split(',')[1], 'base64'))
+    out.push({ ...a, changed, residual })
+  }
+  console.log(
+    'Compared',
+    out.length,
+    'events. Changed pixels',
+    Math.min(...out.map((o) => o.changed)),
+    'to',
+    Math.max(...out.map((o) => o.changed)),
+    '. Residual',
+    out.reduce((s, o) => s + o.residual, 0),
+  )
+  if (process.env.EVIDENCE) writeFileSync('test-results/evidence/checks.json', JSON.stringify(out, null, 2))
+})
+test('Developer selector / seed / rate and paused state', async ({ page }) => {
+  await load(page)
+  await page.click('#dev-toggle')
+  await page.selectOption('#event-id', 'hotline')
+  await page.locator('#level').fill('3')
+  await page.locator('#seed').fill('123')
+  await page.locator('#chance').fill('0')
+  await page.click('#jump')
+  expect(
+    await page.evaluate(() => {
+      const g = window.afterHours!
+      return [g.run.anomaly, g.run.progress, g.engine.chance]
+    }),
+  ).toEqual(['hotline', 3, 0])
+  await page.waitForTimeout(400)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#pause')).toBeVisible()
+  const t = await page.evaluate(() => window.afterHours!.engine.elapsed)
+  await page.waitForTimeout(400)
+  expect(await page.evaluate(() => window.afterHours!.engine.elapsed)).toBe(t)
+  await button(page, 'restart').click()
+  expect(await page.evaluate(() => window.afterHours!.run.anomaly)).toBeNull()
+})
+test.describe('Mobile', () => {
+  test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true })
+  test('Multi-touch movement, rotation, running, pause, restart and vertical reflow', async ({ page }) => {
+    await load(page)
+    await button(page, 'play').tap()
+    await expect(page.locator('#joystick')).toBeVisible()
+    const client = await page.context().newCDPSession(page)
+    const b = (await page.locator('#joystick').boundingBox())!
+    const touch = (x: number, y: number, id: number) => ({ x, y, id, radiusX: 4, radiusY: 4, force: 0.7 })
+    const j = touch(b.x + b.width / 2, b.y + 4, 1)
+    await page.locator('#run').tap()
+    expect(await page.evaluate(() => window.afterHours!.player.sprint)).toBe(true)
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [j] })
+    await page.waitForFunction(() => window.afterHours!.player.position.z < 17.65)
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [j, touch(530, 200, 2)],
+    })
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [j, touch(645, 223, 2)],
+    })
+    await page.waitForFunction(() => window.afterHours!.player.yaw < -0.2)
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.locator('#mobile-pause').tap()
+    await expect(page.locator('#pause')).toBeVisible()
+    await button(page, 'restart').tap()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(page.locator('#run')).toBeInViewport()
+    await expect(page.locator('#joystick')).toBeInViewport()
+    await page.locator('#mobile-pause').tap()
+    await button(page, 'quit').tap()
+    await button(page, 'instructions').tap()
+    await expect(page.locator('.touch-tips')).toBeVisible()
+  })
+})
