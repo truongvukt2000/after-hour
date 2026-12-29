@@ -230,6 +230,12 @@ void main(){
   c*=.87+center*.13;
  #endif
  col=mix(col,c,lum);
+ #if defined(PORTRAIT) || defined(TAILOR)
+  // White fabric and faces should retain detail even under the bright fixture at D08.
+  float peak=max(max(col.r,col.g),col.b);
+  float excess=max(0.,peak-.43);
+  if(excess>0.) col*=(.43+excess/(1.+3.8*excess))/peak;
+ #endif
  float fog=1.-exp(-dist*(.017+.001*min(dist,30.)));
  fog*=1.-lum*.33;
  col=mix(col,vec3(.028,.084,.099),fog);

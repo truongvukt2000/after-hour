@@ -1,4 +1,3 @@
-import { nightShift } from './night-shift'
 import type { Point } from './plan'
 import { coworkers } from './coworkers'
 import { staff } from './staff'
@@ -21,10 +20,8 @@ export function createOffice() {
   const clock = props(s, events)
   garden(s, events)
   const staffMembers = staff(s, events)
-  const people = staffMembers.people
-  const team = coworkers(s, events)
-  const extra = nightShift(s, events)
-  people.push(...team.roots, ...extra.roots)
+  const team = coworkers(s, events, staffMembers.people[0])
+  const people = [...staffMembers.people, ...team.roots]
   s.finish()
   return {
     s,
@@ -32,12 +29,16 @@ export function createOffice() {
     events,
     doors,
     people,
-    activity: { keyboards: team.keyboards, walker: staffMembers.walker },
+    activity: {
+      keyboards: team.keyboards,
+      get walker() {
+        return staffMembers.walker
+      },
+    },
     clock: (t: number, viewer?: Point) => {
       clock(t)
       staffMembers.animate(t)
       team.animate(t, viewer)
-      extra.animate(t)
     },
   }
 }

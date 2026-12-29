@@ -1,17 +1,18 @@
 # AFTER HOURS — Văn phòng vô tận
 
-Game quan sát kinh dị tâm lý góc nhìn thứ nhất, một người chơi, giao diện tiếng Việt. Bản 1.2.0. Văn phòng ở tầng **02**. Có 15 nhân viên ở lượt ghi nhớ và 32 hiện tượng có thể xảy ra.
+Game quan sát kinh dị tâm lý góc nhìn thứ nhất cho một người chơi. Bản 1.3.0, tiếng Việt. Văn phòng ở tầng **02** có **5 nhân viên** và **24 hiện tượng**, gồm 12 dễ, 10 vừa và 2 khó.
 
 ## Chơi ngay
 
-[Chơi trực tuyến trên GitHub Pages](https://truongvukt2000.github.io/after-hour/). Bản web dùng khuôn mặt hư cấu. Để chia sẻ trò chơi, hãy gửi đường dẫn này.
+[Chơi ngay trên GitHub Pages](https://truongvukt2000.github.io/after-hour/). Bản web và bản ngoại tuyến đều dùng đúng 5 khuôn mặt từ ảnh tham chiếu.
 
 Mở **AFTER-HOURS.html** trong Edge hoặc Chrome có WebGL 2. Trong gói mã nguồn, tệp tương đương là **dist/index.html**. Không cần cài Node.js để chơi. Nếu trình xem tệp không cho khóa chuột, hãy mở bằng cửa sổ trình duyệt riêng. Khi trình duyệt chặn khóa chuột, có thể giữ và kéo chuột trên cảnh để nhìn quanh.
 
 1. Bấm **Bắt đầu** hoặc Enter. Lượt đầu là văn phòng bình thường. Ghi nhớ đồ đạc, màn hình, vị trí và hành vi của các nhân viên. Đi hết tuyến đến B, lượt này không tính điểm. Nếu quay về A, lượt ghi nhớ sẽ lặp lại.
 2. Rời sảnh A, đi chếch trái ở cuối lối ra để vào khoảng trống giữa D 08 và D 09. Đi hết lối giữa, rẽ phải theo biển B, qua các phòng họp và góc cây xanh.
-3. Từ lượt tiếp theo, **thấy bất thường thì quay về A**. Có thể quay lại ngay khi nhận ra. **Bình thường thì đi qua B**. Đi sát cửa để chọn, không cần bấm phím tương tác.
-4. Mỗi lựa chọn đúng tăng chuỗi một đơn vị. Chọn sai đưa chuỗi về 0. Đúng 8 lượt liên tiếp mở cửa thoát thật. Chơi lại bắt đầu từ lượt ghi nhớ và giữ kỷ lục cũ.
+3. Sau lượt ghi nhớ, **thấy bất thường thì quay về A**. **Bình thường thì đi qua B**. Đi sát cửa để chọn. Có thể quay lại ngay khi nhận ra bất thường.
+4. Trong **4 lượt tính điểm đầu**, văn phòng có thể bình thường hoặc có **một hiện tượng dễ**. Từ lượt thứ 5, bất kỳ mức độ nào cũng có thể xuất hiện. Xác suất có hiện tượng mỗi lượt là 55%.
+5. Đúng **8 lượt liên tiếp** để mở cửa thoát thật. Chọn sai đưa chuỗi về 0, số lượt đã chơi vẫn được tính. Bấm **Chơi lại** để bắt đầu từ lượt ghi nhớ và có lại 4 lượt đầu dễ. Kỷ lục được giữ lại.
 
 Cổng A chỉ kích hoạt sau khi đi về phía trước hơn 1,76 m từ điểm xuất phát, qua biển tầng 02, rồi quay lại. Xoay người hoặc tì vào cửa không ghi thêm điểm. Cổng có chốt khóa trong suốt chuyển cảnh.
 
@@ -29,19 +30,18 @@ Khi đi bộ, tầm mắt giữ ở 1,62 m và máy quay không lắc. Tốc đ�
 
 Nên dùng màn hình ngang và tai nghe. Hộp Cài đặt cho chỉnh độ nhạy, âm lượng và chất lượng Thấp/Vừa/Cao. Mức Thấp tắt phản chiếu và quầng sáng, giảm độ phân giải nội bộ. Thiết lập và kỷ lục lưu bằng LocalStorage trên trình duyệt hiện tại. Nếu trình duyệt chặn lưu, trò chơi vẫn chạy. Chuỗi đang chơi không được lưu qua lần tải lại.
 
-### 15 nhân viên trong lượt ghi nhớ
+### 5 nhân viên trong lượt ghi nhớ
 
 - **Đầu dãy D 08, phía trái lối ra từ sảnh** có hai người. Người áo xanh ngồi gõ phím, người mặc polo nâu đeo kính đứng sau, cúi xuống và chỉ vào màn hình mã nguồn. Đi sang bên trái theo lối ngang để nhìn rõ bàn phím và màn hình.
 - **D 12, bên phải sau chỗ rẽ về B**, trước phòng họp đầu tiên, có một nhân viên nữ vừa xem báo cáo vừa dùng chuột và bàn phím.
 - **Áo polo đen, dây đeo đỏ** đứng cầm điện thoại ở cuối dãy D 08, bên trái ngay trước chỗ rẽ phải.
 - **Áo sơ mi trắng** cầm bảng hồ sơ, đi sáu bước dọc cửa kính phòng Vân, dừng lại, quay người rồi đi ngược chiều. Hãy nhìn sang trái sau khi qua phòng Mộc. Việc anh ấy đi lại hoặc dừng một lát ở hai đầu là bình thường.
-- **Mười đồng nghiệp khác** ở các bàn và dãy ghế gần cửa sổ có khuôn mặt 3D dựng bằng hình học. Hãy nhớ màu áo, tai nghe và người nào ngồi gần nhau.
 
-Khi bắt đầu một lượt mới, trò chơi khôi phục toàn bộ chỗ ngồi và tư thế trước khi chọn hiện tượng. Người đi trong phòng Vân luôn ở bên kia vách kính. Vị trí của những người ngồi làm việc được giữ cố định trong từng lượt. Một số phản ứng của nhân viên chỉ bắt đầu khi người chơi tới gần, sau đó tiếp tục cho tới cuối lượt. Tạm dừng game cũng dừng chuyển động của các nhân viên.
+Khi sang lượt mới, trò chơi đưa cả 5 người về chỗ cũ trước khi chọn hiện tượng. Nếu có hai người đổi chỗ, họ vẫn giữ khuôn mặt, trang phục và phụ kiện của mình. Nhớ cả người ngồi, người đứng phía sau và người đi lại sau kính. Một số hành vi chỉ bắt đầu khi bạn tới gần. Tạm dừng cũng dừng chuyển động của các nhân viên.
 
-Tiếng phím gõ ở D 08, tiếng chuột tại D 12 và tiếng bước chân phía sau kính thay đổi theo vị trí của bạn. Khi nhân viên dừng tay hoặc dừng đi, âm thanh tương ứng cũng ngừng.
+Tiếng gõ phím, tiếng chuột và tiếng bước chân phía sau kính đi theo vị trí người thực hiện. Khi nhân viên dừng tay hoặc dừng đi, âm thanh tương ứng cũng ngừng.
 
-Trong bản ngoại tuyến bàn giao trực tiếp, năm khuôn mặt chính được ánh xạ UV từ năm ảnh người dùng cung cấp lên các đầu 3D. Cơ thể, tóc, gáy và góc nghiêng được dựng ước lệ vì mỗi người chỉ có một ảnh tham chiếu. Khuôn mặt rõ nhất khi nhìn gần chính diện. **Bản HTML ngoại tuyến bàn giao trực tiếp và gói mã nguồn chứa cả năm ảnh gốc.** Các tệp dựng sẵn trong nhánh main và bản chơi trên GitHub Pages dùng khuôn mặt hư cấu. Mã nguồn trong thư mục `src/art` và lịch sử Git vẫn chứa ảnh gốc. Game chạy tại máy, không gửi ảnh qua mạng và không yêu cầu tài khoản. Kiểm tra sự đồng ý của người trong ảnh trước khi chia sẻ game hoặc video công khai.
+Năm ảnh tham chiếu được ánh xạ lên các mô hình đầu 3D. Gáy và góc nghiêng được dựng ước lệ do mỗi người chỉ có một ảnh. Cổ áo và khớp gáy của người mặc áo đen và áo trắng được dựng riêng để giữ cằm nối với cổ khi nghiêng đầu. **Bản web công khai tải đủ năm ảnh từ GitHub Pages. Bản HTML và gói mã nguồn cũng chứa năm ảnh này.** Trò chơi không yêu cầu tài khoản hay quyền truy cập máy ảnh.
 
 ### Màn hình và cửa sổ
 
@@ -78,23 +78,23 @@ Mở địa chỉ Vite in ra, thường là `http://localhost:5173`. Trên Windo
 
 ### Build và đưa lên hosting tĩnh
 
-Để tự lưu trữ bản dùng khuôn mặt hư cấu, giải nén **AFTER-HOURS-web.zip** và tải toàn bộ nội dung lên máy chủ tĩnh. GitHub Pages phục vụ các tệp từ thư mục gốc của nhánh **gh-pages**.
+Để tự lưu trữ, giải nén **AFTER-HOURS-web.zip** rồi tải toàn bộ nội dung lên máy chủ tĩnh. GitHub Pages phục vụ các tệp từ thư mục gốc của nhánh **gh-pages**.
 
-Lệnh sau tạo bản ngoại tuyến có đủ năm ảnh gốc và ghi đè lên tệp HTML đã dựng sẵn trong thư mục dist.
+Tạo bản HTML ngoại tuyến trong `dist/` và chạy thử bằng các lệnh sau.
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Build kiểm tra TypeScript trước, rồi Vite đóng gói script, CSS, ảnh và phông chữ vào `dist/index.html`. Hãy giữ bản có ảnh gốc trên máy nếu chưa có sự đồng ý của người trong ảnh. Không cần API, máy chủ ứng dụng, CDN hay cấu hình route. Nếu dùng iframe, cho phép pointer lock và toàn màn hình. Nếu website có CSP, cấu hình cho script và style nội tuyến của bản build cùng ảnh, phông chữ dạng data URL.
+Lệnh `npm run build` kiểm tra TypeScript rồi gói toàn bộ mã, ảnh, âm thanh tổng hợp và phông chữ trong `dist/index.html`. Chạy `npm run build:web` để tạo bản web trong `dist-web/` với tài nguyên riêng và không có bảng debug. Dùng đường dẫn tương đối để đặt trong thư mục con. Giữ nguyên thư mục `assets` cùng cấp với `index.html`.
 
 ### Chế độ kiểm thử
 
-Thêm `?debug=1` vào cuối địa chỉ để mở bảng điều khiển. Với tệp mở bằng cách nhấp đúp, có thể thêm `#debug` vào thanh địa chỉ rồi tải lại và nhấn F2. Có thể nhấn F2 hoặc nút DEV để mở/đóng bảng. Chế độ này không ghi kỷ lục.
+Dùng bản ngoại tuyến hoặc máy chủ phát triển. Thêm `?debug=1` vào cuối địa chỉ để mở bảng kiểm thử. Nếu mở tệp bằng cách nhấp đúp, thêm `#debug` rồi tải lại. Bấm F2 hoặc nút DEV để mở và đóng bảng. Chế độ này không ghi kỷ lục. Bản GitHub Pages đã loại bỏ bảng này.
 
 - Chọn **Bình thường**, **Ngẫu nhiên** hoặc một ID. Đặt seed số nguyên, tỷ lệ phần trăm và chuỗi từ 0 đến 7.
-- **Áp dụng** bắt đầu lượt thử tại sảnh. **Góc quan sát** đặt camera tại điểm trên tuyến nhìn thẳng vào hiện tượng. Để xem nhanh ba hành vi mới, chọn `stare`, `point` hoặc `hush` rồi bấm **Góc quan sát**. Bấm F2 để thử tiếp. Người áo trắng đi lại trong cảnh bình thường và dừng lại khi chọn `knock`. Ba thay đổi chỗ ngồi có ID `seat-swap`, `one-row-over` và `late-meeting`.
+- **Áp dụng** bắt đầu lượt thử tại sảnh. **Góc quan sát** đặt camera trên tuyến để nhìn thẳng vào hiện tượng. Chọn trực tiếp ID để thử cả mức vừa và khó ngay trong lượt đầu. Dùng `seat-swap`, `guide-swap` hoặc `patrol-swap` để kiểm tra ba lần đổi chỗ. Bấm F2 để thử tiếp.
 - **Khối xám** hiển thị hình khối kiểm tra bố cục, ghế và cổng. Bỏ chọn rồi Áp dụng để quay về cảnh đầy đủ.
 - Bảng cho biết trạng thái lượt, khóa cổng A, thời gian, tọa độ, hướng, số tam giác và lệnh vẽ. Đường màu xanh là tuyến đi, chấm trắng là người chơi. Xóa tham số debug và tải lại để về chế độ thông thường.
 
@@ -109,11 +109,11 @@ Thêm `?debug=1` vào cuối địa chỉ để mở bảng điều khiển. V�
 | `tests` | Kiểm tra logic, va chạm, lưu trữ và Playwright |
 | `tools` | Đo hiệu năng, xuất ảnh tuyến đi, lập bảng đối chiếu và đóng gói giấy phép |
 
-Các chi tiết lặp dùng InstancedMesh, chia theo vùng để loại bỏ phần ngoài tầm nhìn. Sàn dùng ảnh phản chiếu thu nhỏ. Ánh sáng tĩnh và bóng tiếp xúc được tính sẵn lúc khởi tạo. Các nhân vật có khớp vai, khuỷu, cổ tay và đầu. Hai người ngồi tại D 08 và D 12 sử dụng cùng tọa độ với ghế và bàn phím. Các phản ứng khi tới gần dùng `src/world/attention.ts` và `src/world/coworkers.ts`. Mô-đun `src/world/patrol.ts` giải chuyển động của hai chân theo vị trí đặt chân, còn `src/world/night-shift.ts` quản lý các nhân viên phụ và chỗ ngồi. Nội dung màn hình trong `src/world/displays.ts`, cảnh ngoài cửa kính trong `src/world/skyline.ts`. Web Audio tự tổng hợp bước chân, điều hòa, quạt máy, âm phòng họp, máy in, tiếng gõ kính và chuyển cảnh. Không có nhạc hoặc tài sản lấy từ trò chơi tham chiếu. Nền menu, hình bình minh và ảnh toàn cảnh thành phố được tạo bằng ImageGen tích hợp. Các tòa tháp gần cửa sổ được dựng thành hình khối 3D để thay đổi góc nhìn khi di chuyển. Xem prompt trong `docs/KEY-ART.md`. Giấy phép Three.js và các phông chữ kèm trong `THIRD_PARTY_NOTICES.txt`.
+Các chi tiết lặp dùng InstancedMesh, chia theo vùng để loại bỏ phần ngoài tầm nhìn. Sàn dùng ảnh phản chiếu thu nhỏ. Ánh sáng tĩnh và bóng tiếp xúc được tính sẵn lúc khởi tạo. Các nhân vật có khớp vai, khuỷu, cổ tay và đầu. Hai người ngồi tại D 08 và D 12 sử dụng cùng tọa độ với ghế và bàn phím. Các phản ứng khi tới gần dùng `src/world/attention.ts` và `src/world/coworkers.ts`. Mô-đun `src/world/patrol.ts` giải chuyển động của hai chân theo vị trí đặt chân, còn `src/world/staff.ts` quản lý người đi sau kính. `src/world/collar.ts` dựng cổ áo và xác định điểm xoay đầu. Nội dung màn hình trong `src/world/displays.ts`, cảnh ngoài cửa kính trong `src/world/skyline.ts`. Web Audio tự tổng hợp bước chân, điều hòa, quạt máy, âm phòng họp, máy in, tiếng gõ kính và chuyển cảnh. Không có nhạc hoặc tài sản lấy từ trò chơi tham chiếu. Nền menu, hình bình minh và ảnh toàn cảnh thành phố được tạo bằng ImageGen tích hợp. Các tòa tháp gần cửa sổ được dựng thành hình khối 3D để thay đổi góc nhìn khi di chuyển. Xem prompt trong `docs/KEY-ART.md`. Giấy phép Three.js và các phông chữ kèm trong `THIRD_PARTY_NOTICES.txt`.
 
 ### Mở rộng hiện tượng
 
-`src/game/engine.ts` quản lý seed, xác suất và vòng đời. Tỷ lệ có hiện tượng mặc định 55%, còn lại là bình thường. Lượt ghi nhớ bỏ qua bộ chọn. Mỗi lượt chơi chỉ chọn tối đa một ID, loại trừ ID bất thường gần nhất. Không đổi ID khi nhìn quanh. Hàm clear gọi reset trước khi áp dụng ID mới.
+`src/game/engine.ts` quản lý seed, xác suất và vòng đời. Tỷ lệ có hiện tượng mặc định 55%, còn lại là bình thường. Lượt ghi nhớ bỏ qua bộ chọn. Bộ chọn lọc mức dễ ở lượt 1–4 theo số lượt tính điểm, kể cả lượt bình thường và lượt chọn sai. Mỗi lượt chơi chỉ chọn tối đa một ID, loại trừ ID bất thường gần nhất. Không đổi ID khi nhìn quanh. Hàm clear gọi reset trước khi áp dụng ID mới.
 
 Trong mô-đun dựng khu vực, đăng ký qua `Events.add` hoặc `Events.swap`. Mỗi mục có ID duy nhất, khu vực, mức khó, mô tả, góc kiểm tra, điều kiện, apply, reset và tùy chọn tick. Góc kiểm tra dùng tọa độ ảnh của camera và mục tiêu, cộng chiều cao mục tiêu tính bằng mét. Hoàn nguyên cả vật thể, ánh sáng và va chạm thay đổi. Thêm tên hiển thị vào `tools/report.mjs` để xuất báo cáo.
 
@@ -140,57 +140,50 @@ Bảng ảnh xuất ở `test-results/doi-chieu.html`. Bản trong kho Git là `
 | Hạng mục đã kiểm tra | Kết quả |
 | --- | --- |
 | TypeScript và build Vite | Đạt. Một tệp HTML khoảng 10,4 MB |
-| Unit test | 20/20. Kiểm tra ngưỡng phản ứng, chuyển động đầu, chu kỳ đi bộ, vị trí chân và ghế. Camera đi bộ và chạy, gia tốc ở 30/60/144 Hz, khối xám, đi hai chiều, chống xuyên vật cản, điều kiện và seed, bảo vệ spawn, khóa cổng, tính chuỗi, kỷ lục và lưu trữ bị chặn |
+| Unit test | 21/21. Kiểm tra giới hạn độ khó, chọn ngẫu nhiên, chuyển động, va chạm, trạng thái cổng, chuỗi thắng và lưu kỷ lục. |
 | Kiểm thử trình duyệt | Edge 159 với GPU Intel Iris Xe và Chromium 161 dùng SwiftShader đều đạt 8/8 nhóm Playwright. Không ghi nhận lỗi console hoặc ngoại lệ trang trong các ca này. |
-| Nhân viên và camera | Xác minh 15 người có mặt từ lượt ghi nhớ, ba phản ứng theo vị trí người chơi, ngón tay chạm môi, người áo trắng đi lại và dừng để gõ kính, ba sơ đồ đổi ghế khôi phục đúng. Xác minh cảnh thành phố và camera chỉ nhún khi chạy |
+| Nhân viên và camera | Có đúng 5 người với 5 khuôn mặt khác nhau. Kiểm tra 5 hành vi, 3 cặp đổi chỗ, khôi phục ghế và tuần tra. Camera đi bộ ổn định và chỉ nhún khi chạy. |
+| Độ khó | Kiểm tra với 500 seed và tỷ lệ 100% để ép xuất hiện hiện tượng. Lượt 1–4 chỉ gặp 12 ID dễ, lượt 5 có thể gặp cả 24 ID. Tỷ lệ khi chơi bình thường là 55%. |
 | Bàn phím và chuột | Đi từ sảnh A qua đúng hai chỗ rẽ tới B, kiểm tra lượt ghi nhớ không tăng điểm và sau đó thực sự quay về A bằng phím |
 | A khi có / không có bất thường | Tăng 1 / về 0 |
 | B khi có / không có bất thường | Về 0 / tăng 1 |
 | Thắng | Tám quyết định đúng liên tiếp, cổng mở, hiện cảnh bình minh và có thể chơi lại |
-| Kiểm tra hình ảnh | 32/32 ảnh có thay đổi khi bật. Edge thay đổi 239–329.383 pixel tùy hiện tượng. Cả Edge và Chromium đều có 0 pixel khác sau reset theo ngưỡng đã nêu. |
+| Kiểm tra hình ảnh | 24/24 ảnh có thay đổi. Edge ghi nhận 239–329.382 pixel thay đổi. Khi khôi phục, Edge và Chromium còn 0 pixel khác theo ngưỡng kiểm thử. |
 | Mobile mô phỏng | 844 × 390 và 390 × 844, cần trái, vuốt phải đồng thời, chạy, tạm dừng, khởi động lại, trở về menu và hướng dẫn |
 | Ngoại tuyến | Mở bằng file URL với các yêu cầu HTTP/HTTPS bị chặn. Đã kiểm tra thiết lập sau tải lại, tắt âm, khóa chuột, tạm dừng và chơi lại |
 | Hiệu năng | Edge 159 headless, Intel Iris Xe, viewport 1440 × 900. 5 điểm xoay camera × 3 mức chất lượng, mỗi điểm 1,8 giây. Mẫu đạt xấp xỉ 60 FPS, phân vị 95 của thời gian khung 16,8–16,9 ms. |
 
 Bài đi tuyến dùng phím và chuột từ sảnh. Bài xác minh ma trận bốn lựa chọn và chuỗi thắng đưa người chơi sát ngưỡng bằng công cụ thử rồi dùng phím để đi qua cổng. Kiểm tra hình ảnh so sánh canvas ở cùng góc, cùng thời điểm nhiễu. Ngưỡng số pixel tính theo tổng chênh lệch tuyệt đối ba kênh màu lớn hơn 54 khi bật, lớn hơn 6 khi khôi phục. Ảnh trong trang đối chiếu là ảnh JPEG để xem, số liệu đo trước bước nén.
 
-Giới hạn kiểm chứng gồm chưa thử trên điện thoại vật lý, Safari/iOS hoặc Firefox, chưa thử hosting bên ngoài. Hiệu năng mẫu đo bằng requestAnimationFrame, không đảm bảo cùng tốc độ trên máy khác. Kiểm tra âm thanh xác nhận AudioContext chạy và điều khiển âm lượng hoạt động, chưa đo chất lượng âm học trên tai nghe người chơi.
+Giới hạn kiểm chứng gồm chưa thử trên điện thoại vật lý, Safari/iOS hoặc Firefox. Bản GitHub Pages đã được mở bằng Edge trên máy tính và mô phỏng cảm ứng. Hiệu năng mẫu đo bằng requestAnimationFrame, không đảm bảo cùng tốc độ trên máy khác. Kiểm tra âm thanh xác nhận AudioContext chạy và điều khiển âm lượng hoạt động, chưa đo chất lượng âm học trên tai nghe người chơi.
 
 ## Danh sách hiện tượng
 
-Phần sau tiết lộ đáp án. Bỏ qua nếu muốn tự khám phá.
+Phần này tiết lộ đáp án. Số thứ tự giữ theo danh sách 32 hiện tượng trước đây để tiện đối chiếu. Các mục 06–08 là ba cặp đổi chỗ mới.
 
-| ID | Khu vực | Độ khó | Hiện tượng |
-| --- | --- | --- | --- |
-| `floor-zero` | Sảnh A | Vừa | Biển tầng 02 bên trái sảnh đổi thành tầng 00. |
-| `stay` | Sảnh A | Dễ | Áp phích thứ hai bên phải chỉ còn dòng chữ ĐỪNG ĐI. |
-| `lost-name` | Phòng Mộc | Khó | Biển 01 MỘC thành 00 MẤT. |
-| `pulse` | Hành lang trên | Dễ | Ba đèn phía phòng Mộc đồng loạt tắt rồi sáng theo nhịp chậm. |
-| `backwards` | Đầu dãy bên phải | Khó | Ghế màu xanh nhạt ở đầu dãy D 09 quay lưng về bàn. |
-| `restless` | Cuối lối giữa | Dễ | Một ghế bên phải tự trượt ra sát hành lang rồi lùi vào. |
-| `empty-row` | Hành lang trên | Vừa | Hai ghế đầu dãy kế tiếp ở mép hành lang biến mất. |
-| `quorum` | Phòng Mộc | Vừa | Ba ghế sát kính phòng họp đầu tiên biến mất. |
-| `wrong-desk` | Đầu dãy bên phải | Khó | Mã bàn D 09 trên mặt trước đổi thành D 99. |
-| `overtime` | Đầu dãy bên phải | Vừa | Máy ở đầu dãy D 09 tự sáng, hiện màn hình khóa. |
-| `warning` | Hành lang trên | Dễ | Màn hình khóa bên cạnh lối giữa đổi sang thông báo đỏ QUAY LẠI. |
-| `print-job` | Khu in ấn | Dễ | Máy in trong sảnh tự quét, nhả giấy liên tục, giấy vương trên sàn. |
-| `visitor` | Phòng Mộc | Dễ | Một người mặc vest ngồi bất động đối diện kính phòng Mộc. |
-| `eyes` | Phòng Vân | Dễ | Một đôi mắt mở to trên màn hình phòng Vân. |
-| `hotline` | Dãy D 08 | Vừa | Một điện thoại bàn đỏ kiểu cũ nằm giữa hai máy tính. |
-| `archive` | Dãy D 09 | Dễ | Chồng bìa hồ sơ cao quá đầu người giữa lối bàn. |
-| `coffee` | Dãy D 08 | Vừa | Cốc cà phê lơ lửng trên mặt bàn, những giọt nước đứng yên. |
-| `counterclock` | Cột cạnh lối rẽ | Vừa | Kim giây đỏ của đồng hồ ở chỗ rẽ phải chạy ngược rất nhanh. |
-| `scarlet` | Góc xanh | Dễ | Cây lớn trước vách kính chuyển thành màu đỏ thẫm. |
-| `roots` | Góc xanh | Vừa | Chậu cây sát mặt kính mọc ngược từ trần. |
-| `inverted` | Khu phía đông | Vừa | Biển tầng 02 ở khu phía đông bị treo ngược. |
-| `footprints` | Hành lang trên | Vừa | Dấu giày sẫm màu kéo dài từ cột đến phòng họp. |
-| `witness` | Gần cổng B | Dễ | Sáu camera an ninh chĩa vào lối đi trước cổng B. |
-| `lockdown` | Cổng B | Dễ | Cụm đèn báo đỏ xuất hiện ngay trước lối B. |
-| `wave` | Cuối dãy D 08 | Dễ | Người mặc áo đen nghiêng đầu và vẫy tay chậm, lặp đi lặp lại. |
-| `knock` | Kính phòng Vân | Dễ | Người áo trắng ngừng đi lại, đứng yên và liên tục gõ lên kính. |
-| `stare` | Đầu dãy D 08 | Vừa | Người gõ phím đột ngột dừng tay và quay đầu nhìn theo người chơi. |
-| `point` | Đầu dãy D 08 | Dễ | Người đeo kính đứng thẳng, chuyển từ chỉ vào màn hình sang chỉ theo người chơi. |
-| `hush` | Dãy D 12 | Vừa | Người xem báo cáo ngừng làm việc và đưa ngón trỏ lên môi. |
-| `seat-swap` | Dãy D 10 và D 11 | Khó | Hai nhân viên áo vàng và xanh ngọc đổi ghế cho nhau. |
-| `one-row-over` | Dãy D 13 và D 14 | Vừa | Người đeo tai nghe đỏ dịch sang dãy kế bên. |
-| `late-meeting` | Phòng Mộc | Dễ | Hai người áo tím và áo xanh lá rời khu bàn nhóm để họp trong phòng Mộc. |
+| Số | ID | Khu vực | Độ khó | Hiện tượng |
+| --- | --- | --- | --- | --- |
+| 01 | `wave` | Cuối dãy D 08 | Dễ | Người mặc áo đen nghiêng đầu và vẫy tay chậm, lặp đi lặp lại. |
+| 02 | `knock` | Kính phòng Vân | Dễ | Người áo trắng dừng đi lại và gõ liên tục lên kính phòng Vân. |
+| 03 | `stare` | Đầu dãy D 08 | Vừa | Người đang gõ phím đột ngột dừng tay, ngẩng đầu và nhìn theo bạn. |
+| 04 | `point` | Đầu dãy D 08 | Dễ | Người đeo kính ngừng chỉ vào màn hình, đứng thẳng và chỉ tay theo bạn. |
+| 05 | `hush` | Dãy D 12 | Vừa | Người xem báo cáo quay sang bạn và đưa ngón tay lên môi ra hiệu im lặng. |
+| 06 mới | `seat-swap` | Dãy D 08 và D 12 | Khó | Người gõ phím và người xem báo cáo đổi ghế giữa D 08 và D 12. |
+| 07 mới | `guide-swap` | Hai đầu dãy D 08 | Vừa | Người áo đen cầm điện thoại đứng sau ghế lập trình viên. Người đeo kính đứng ở cuối dãy D 08. |
+| 08 mới | `patrol-swap` | Cuối dãy D 08 và phòng Vân | Vừa | Áo trắng đứng ở cuối dãy D 08. Người áo đen cầm điện thoại đi sau kính phòng Vân thay anh ấy. |
+| 11 | `restless` | Cuối lối giữa | Dễ | Một ghế bên phải tự trượt ra sát hành lang rồi lùi vào. |
+| 13 | `wrong-desk` | Đầu dãy bên phải | Khó | Mã bàn D 09 trên mặt trước đổi thành D 99. |
+| 14 | `overtime` | Đầu dãy bên phải | Vừa | Máy ở đầu dãy D 09 tự sáng, hiện màn hình khóa. |
+| 15 | `warning` | Hành lang trên | Dễ | Màn hình khóa bên cạnh lối giữa đổi sang thông báo đỏ QUAY LẠI. |
+| 17 | `archive` | Dãy D 09 | Dễ | Chồng bìa hồ sơ cao quá đầu người giữa lối bàn. |
+| 18 | `coffee` | Dãy D 08 | Vừa | Cốc cà phê lơ lửng trên mặt bàn, những giọt nước đứng yên. |
+| 19 | `floor-zero` | Sảnh A | Vừa | Biển tầng 02 bên trái sảnh đổi thành tầng 00. |
+| 20 | `stay` | Sảnh A | Dễ | Áp phích thứ hai bên phải chỉ còn dòng chữ ĐỪNG ĐI. |
+| 21 | `print-job` | Khu in ấn | Dễ | Máy in trong sảnh tự quét, nhả giấy liên tục, giấy vương trên sàn. |
+| 22 | `pulse` | Hành lang trên | Dễ | Ba đèn phía phòng Mộc đồng loạt tắt rồi sáng theo nhịp chậm. |
+| 23 | `counterclock` | Cột cạnh lối rẽ | Vừa | Kim giây đỏ của đồng hồ ở chỗ rẽ phải chạy ngược rất nhanh. |
+| 27 | `eyes` | Phòng Vân | Dễ | Một đôi mắt mở to trên màn hình phòng Vân. |
+| 28 | `scarlet` | Góc xanh | Dễ | Cây lớn trước vách kính chuyển thành màu đỏ thẫm. |
+| 29 | `roots` | Góc xanh | Vừa | Chậu cây sát mặt kính mọc ngược từ trần. |
+| 30 | `inverted` | Khu phía đông | Vừa | Biển tầng 02 ở khu phía đông bị treo ngược. |
+| 32 | `lockdown` | Cổng B | Dễ | Cụm đèn báo đỏ xuất hiện ngay trước lối B. |

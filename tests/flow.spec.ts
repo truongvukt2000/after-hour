@@ -37,7 +37,7 @@ const quality = async (p: Page) => {
   await p.click('[data-quality="low"]')
   await button(p, 'close').click()
 }
-test('Fifteen coworkers in the memory round, gestures reset, city and sprint-only camera motion', async ({
+test('Five coworkers in the memory round, gestures reset, city and sprint-only camera motion', async ({
   page,
 }) => {
   await load(page)
@@ -80,7 +80,7 @@ test('Fifteen coworkers in the memory round, gestures reset, city and sprint-onl
       reset,
     }
   })
-  expect(office.names).toHaveLength(15)
+  expect(office.names).toHaveLength(5)
   expect(office.names.slice(2, 5)).toEqual([
     'D 08 · Lập trình',
     'D 08 · Hướng dẫn',
@@ -135,7 +135,7 @@ test('Nearby gestures track the actual player, office patrol pauses to knock and
     const tick = (seconds: number) => {
       for (let i = 0; i < Math.round(seconds * 60); i++) g.update(1 / 60)
     }
-    const [polo, visitor, coder, mentor, analyst, ...extra] = o.people
+    const [polo, visitor, coder, mentor, analyst] = o.people
     const zero = () => coder.position.clone().setScalar(0)
     const finger = coder.getObjectByName('Ngón 0')!
     const direction = (obj: typeof finger) => {
@@ -200,21 +200,60 @@ test('Nearby gestures track the actual player, office patrol pauses to knock and
       gesture.some((q, i) => q.angleTo(visitor.children[i].quaternion) > 0.015)
     begin(null)
     const initial = visitor.position.x === start
-    const seats = () => extra.map((n) => n.userData.seat as string)
-    const base = seats()
-    const plans = ['seat-swap', 'one-row-over', 'late-meeting'].map((id) => {
+    // The two skulls must turn around fixed neck joints, even when the
+    // employee in the white shirt has left the glass during a swap.
+    const necks = ['wave', 'knock', 'patrol-swap'].map((id) => {
       begin(id)
-      const after = seats()
-      tick(2)
-      const occupied = new Set(after).size
-      const unchanged = JSON.stringify(seats()) === JSON.stringify(after)
-      begin(null)
-      return {
-        occupied,
-        unchanged,
-        restored: JSON.stringify(seats()) === JSON.stringify(base),
-        moved: after.filter((key, i) => key !== base[i]).length,
+      const person = id === 'wave' ? polo : visitor
+      const pivot = person.getObjectByName('Khớp gáy')!
+      const skull = person.getObjectByName('Đầu')!
+      const anchor = pivot.position.clone()
+      let maxDrift = 0
+      let maxLean = 0
+      for (let j = 0; j < 25; j++) {
+        tick(0.16)
+        const center = person.worldToLocal(skull.getWorldPosition(zero()))
+        maxDrift = Math.max(maxDrift, anchor.distanceTo(pivot.position))
+        maxLean = Math.max(maxLean, Math.abs(center.x))
       }
+      return { attached: skull.parent === pivot, maxDrift, maxLean }
+    })
+    begin(null)
+    const places = () => o.people.map((p) => [p.position.x, p.position.z, p.rotation.y])
+    const base = places()
+    const plans = [
+      { id: 'seat-swap', order: [0, 1, 4, 3, 2] },
+      { id: 'guide-swap', order: [3, 1, 2, 0, 4] },
+      { id: 'patrol-swap', order: [1, 0, 2, 3, 4] },
+    ].map(({ id, order }) => {
+      begin(id)
+      const after = places()
+      const exact = order.every((j, i) => JSON.stringify(after[i]) === JSON.stringify(base[j]))
+      const walker = id === 'patrol-swap' ? polo : visitor
+      const from = walker.position.x
+      tick(2.6)
+      const walking =
+        o.activity.walker.position === walker.position &&
+        o.activity.walker.stepIndex > 0 &&
+        Math.abs(walker.position.x - from) > 0.9
+      const fixed = o.people.every(
+        (p, i) => p === walker || (p.position.x === after[i][0] && p.position.z === after[i][1]),
+      )
+      const visible = o.people.filter((p) => p.visible && p.parent === o.s.scene).length
+      const heads = o.people.map((p) =>
+        p
+          .getObjectsByProperty('type', 'Mesh')
+          .filter((m) => m.name.endsWith(' · đầu'))
+          .map((m) => m.name),
+      )
+      const distinct = new Set(heads.flat()).size === 5 && heads.every((group) => group?.length === 1)
+      const audio =
+        o.activity.keyboards[0].position === coder.position &&
+        o.activity.keyboards[1].position === analyst.position
+      begin(null)
+      const restored =
+        JSON.stringify(places()) === JSON.stringify(base) && o.activity.walker.position === visitor.position
+      return { id, exact, walking, fixed, visible, distinct, audio, restored }
     })
     g.start()
     g.debugHold = true
@@ -233,6 +272,7 @@ test('Nearby gestures track the actual player, office patrol pauses to knock and
       staysAtGlass,
       initial,
       plans,
+      necks,
       clear:
         g.run.phase === 'intro' &&
         !g.engine.current &&
@@ -251,8 +291,23 @@ test('Nearby gestures track the actual player, office patrol pauses to knock and
   expect(report.dist).toBeGreaterThan(2.2)
   expect(report.step).toBeGreaterThan(0.04)
   expect(report.initial && report.staysAtGlass && report.clear).toBeTruthy()
-  expect(report.plans.map((p) => p.moved)).toEqual([2, 1, 2])
-  expect(report.plans.every((p) => p.occupied === 10 && p.restored && p.unchanged)).toBeTruthy()
+  for (const neck of report.necks) {
+    expect(neck.attached).toBe(true)
+    expect(neck.maxDrift).toEqual(0)
+    expect(neck.maxLean).toBeLessThan(0.035)
+  }
+  expect(report.necks[0].maxLean).toBeGreaterThan(0.012)
+  for (const plan of report.plans) {
+    expect(plan, plan.id).toMatchObject({
+      exact: true,
+      walking: true,
+      fixed: true,
+      visible: 5,
+      distinct: true,
+      audio: true,
+      restored: true,
+    })
+  }
 })
 test('Standalone HTML runs offline, menus, settings, pause, resume and restart', async ({ page }) => {
   await page.route(/^https?:/, (r) => r.abort())
@@ -395,9 +450,21 @@ test('Gate truth table, one transition per crossing, 8 verified decisions and re
       expect(await cross(a)).toBe(a === anomaly ? 5 : 0)
       expect(await page.evaluate(() => window.afterHours!.run.round)).toBe(2)
     }
-  await scenario('visitor', 0)
+  // Force anomalies for this run, so a normal round cannot mask an early difficulty regression.
+  await page.evaluate(() => {
+    const g = window.afterHours!
+    g.engine.chance = 1
+    g.engine.reseed(21)
+    g.scenario(undefined, 0)
+  })
   for (let i = 1; i <= 8; i++) {
-    const a = await page.evaluate(() => !!window.afterHours!.run.anomaly)
+    const [round, level] = await page.evaluate(() => {
+      const g = window.afterHours!
+      return [g.run.round, g.engine.current?.difficulty] as const
+    })
+    expect(round).toBe(i)
+    if (i <= 4) expect(level).toEqual('Dễ')
+    const a = !!level
     expect(await cross(a, i === 8)).toBe(i)
   }
   await expect(page.locator('#win')).toBeVisible()
@@ -429,23 +496,67 @@ test('All real effects change pixels from the route, and every reset restores th
       view: g.office.events.views.get(a.id)!,
     }))
   })
-  expect(effects.length).toBeGreaterThanOrEqual(32)
+  const wanted = [
+    'wave',
+    'knock',
+    'stare',
+    'point',
+    'hush',
+    'seat-swap',
+    'guide-swap',
+    'patrol-swap',
+    'restless',
+    'wrong-desk',
+    'overtime',
+    'warning',
+    'archive',
+    'coffee',
+    'floor-zero',
+    'stay',
+    'print-job',
+    'pulse',
+    'counterclock',
+    'eyes',
+    'scarlet',
+    'roots',
+    'inverted',
+    'lockdown',
+  ]
+  expect(effects.map((a) => a.id).sort()).toEqual(wanted.sort())
   expect(effects.find((a) => a.id === 'floor-zero')?.description).toContain(
     'tầng 02 bên trái sảnh đổi thành tầng 00',
   )
   expect(effects.find((a) => a.id === 'inverted')?.description).toContain('tầng 02')
-  expect(effects.map((a) => a.id)).toEqual(
-    expect.arrayContaining([
-      'wave',
-      'knock',
-      'stare',
-      'point',
-      'hush',
-      'seat-swap',
-      'one-row-over',
-      'late-meeting',
-    ]),
-  )
+  const rounds = await page.evaluate(() => {
+    const { engine } = window.afterHours!
+    const first = new Set<string>(),
+      fifth = new Set<string>()
+    engine.chance = 1
+    let duplicates = 0,
+      normals = 0
+    for (let seed = 0; seed < 500; seed++) {
+      engine.reseed(seed)
+      for (let round = 1; round <= 5; round++) {
+        const previous = engine.last
+        const id = engine.next({ round, progress: 0 })
+        if (id === previous) duplicates++
+        if (!id) normals++
+        else (round < 5 ? first : fifth).add(id)
+      }
+    }
+    engine.reseed(1)
+    engine.chance = 0.55
+    return { first: [...first].sort(), fifth: [...fifth].sort(), duplicates, normals }
+  })
+  expect(rounds).toEqual({
+    first: effects
+      .filter((a) => a.difficulty === 'Dễ')
+      .map((a) => a.id)
+      .sort(),
+    fifth: wanted,
+    duplicates: 0,
+    normals: 0,
+  })
   const out = []
   if (process.env.EVIDENCE) mkdirSync('test-results/evidence', { recursive: true })
   for (const a of effects) {
@@ -527,7 +638,7 @@ test('All real effects change pixels from the route, and every reset restores th
 test('Developer selector / seed / rate and paused state', async ({ page }) => {
   await load(page)
   await page.click('#dev-toggle')
-  await page.selectOption('#event-id', 'hotline')
+  await page.selectOption('#event-id', 'coffee')
   await page.locator('#level').fill('3')
   await page.locator('#seed').fill('123')
   await page.locator('#chance').fill('0')
@@ -537,7 +648,7 @@ test('Developer selector / seed / rate and paused state', async ({ page }) => {
       const g = window.afterHours!
       return [g.run.anomaly, g.run.progress, g.engine.chance]
     }),
-  ).toEqual(['hotline', 3, 0])
+  ).toEqual(['coffee', 3, 0])
   await page.waitForTimeout(400)
   await page.keyboard.press('Escape')
   await expect(page.locator('#pause')).toBeVisible()

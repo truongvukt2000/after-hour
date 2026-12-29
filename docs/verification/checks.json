@@ -30,21 +30,6 @@
     "residual": 0
   },
   {
-    "id": "lost-name",
-    "zone": "Phòng Mộc",
-    "difficulty": "Khó",
-    "description": "Biển 01 MỘC thành 00 MẤT.",
-    "view": [
-      424,
-      81,
-      437.5,
-      73,
-      1.73
-    ],
-    "changed": 651,
-    "residual": 0
-  },
-  {
     "id": "pulse",
     "zone": "Hành lang trên",
     "difficulty": "Dễ",
@@ -56,22 +41,7 @@
       81,
       2.85
     ],
-    "changed": 30306,
-    "residual": 0
-  },
-  {
-    "id": "backwards",
-    "zone": "Đầu dãy bên phải",
-    "difficulty": "Khó",
-    "description": "Ghế màu xanh nhạt ở đầu dãy D 09 quay lưng về bàn.",
-    "view": [
-      308,
-      175.5,
-      320.5,
-      159,
-      0.8
-    ],
-    "changed": 7733,
+    "changed": 30021,
     "residual": 0
   },
   {
@@ -86,37 +56,7 @@
       94,
       0.69
     ],
-    "changed": 3707,
-    "residual": 0
-  },
-  {
-    "id": "empty-row",
-    "zone": "Hành lang trên",
-    "difficulty": "Vừa",
-    "description": "Hai ghế đầu dãy kế tiếp ở mép hành lang biến mất.",
-    "view": [
-      317,
-      81,
-      341,
-      99,
-      0.63
-    ],
-    "changed": 1060,
-    "residual": 0
-  },
-  {
-    "id": "quorum",
-    "zone": "Phòng Mộc",
-    "difficulty": "Vừa",
-    "description": "Ba ghế sát kính phòng họp đầu tiên biến mất.",
-    "view": [
-      476,
-      81,
-      476,
-      60,
-      0.77
-    ],
-    "changed": 6462,
+    "changed": 3619,
     "residual": 0
   },
   {
@@ -146,7 +86,7 @@
       159,
       1.1
     ],
-    "changed": 114259,
+    "changed": 112243,
     "residual": 0
   },
   {
@@ -161,7 +101,7 @@
       99,
       1.1
     ],
-    "changed": 36542,
+    "changed": 34857,
     "residual": 0
   },
   {
@@ -176,22 +116,7 @@
       198,
       0.83
     ],
-    "changed": 329383,
-    "residual": 0
-  },
-  {
-    "id": "visitor",
-    "zone": "Phòng Mộc",
-    "difficulty": "Dễ",
-    "description": "Một người mặc vest ngồi bất động đối diện kính phòng Mộc.",
-    "view": [
-      479,
-      81,
-      479,
-      31,
-      1.28
-    ],
-    "changed": 719,
+    "changed": 329382,
     "residual": 0
   },
   {
@@ -210,21 +135,6 @@
     "residual": 0
   },
   {
-    "id": "hotline",
-    "zone": "Dãy D 08",
-    "difficulty": "Vừa",
-    "description": "Một điện thoại bàn đỏ kiểu cũ nằm giữa hai máy tính.",
-    "view": [
-      296.5,
-      149,
-      283,
-      136,
-      0.92
-    ],
-    "changed": 3585,
-    "residual": 0
-  },
-  {
     "id": "archive",
     "zone": "Dãy D 09",
     "difficulty": "Dễ",
@@ -236,7 +146,7 @@
       121,
       1.57
     ],
-    "changed": 12853,
+    "changed": 12637,
     "residual": 0
   },
   {
@@ -315,36 +225,6 @@
     "residual": 0
   },
   {
-    "id": "footprints",
-    "zone": "Hành lang trên",
-    "difficulty": "Vừa",
-    "description": "Dấu giày sẫm màu kéo dài từ cột đến phòng họp.",
-    "view": [
-      354,
-      81,
-      383,
-      81,
-      0
-    ],
-    "changed": 1491,
-    "residual": 0
-  },
-  {
-    "id": "witness",
-    "zone": "Gần cổng B",
-    "difficulty": "Dễ",
-    "description": "Sáu camera an ninh chĩa vào lối đi trước cổng B.",
-    "view": [
-      610,
-      81,
-      648,
-      81,
-      2.57
-    ],
-    "changed": 2807,
-    "residual": 0
-  },
-  {
     "id": "lockdown",
     "zone": "Cổng B",
     "difficulty": "Dễ",
@@ -371,14 +251,14 @@
       84.35,
       1.41
     ],
-    "changed": 3868,
+    "changed": 4500,
     "residual": 0
   },
   {
     "id": "knock",
     "zone": "Kính phòng Vân",
     "difficulty": "Dễ",
-    "description": "Người mặc áo trắng giơ bàn tay lên gõ vào kính liên tục.",
+    "description": "Người áo trắng dừng đi lại và gõ liên tục lên kính phòng Vân.",
     "view": [
       549,
       81,
@@ -386,7 +266,52 @@
       67.15,
       1.45
     ],
-    "changed": 48226,
+    "changed": 47983,
+    "residual": 0
+  },
+  {
+    "id": "patrol-swap",
+    "zone": "Cuối dãy D 08 và phòng Vân",
+    "difficulty": "Vừa",
+    "description": "Áo trắng đứng ở cuối dãy D 08. Người áo đen cầm điện thoại đi sau kính phòng Vân thay anh ấy.",
+    "view": [
+      296.5,
+      101,
+      286.3,
+      84.35,
+      1.38
+    ],
+    "changed": 14294,
+    "residual": 0
+  },
+  {
+    "id": "seat-swap",
+    "zone": "Dãy D 08 và D 12",
+    "difficulty": "Khó",
+    "description": "Người gõ phím và người xem báo cáo đổi ghế giữa D 08 và D 12.",
+    "view": [
+      292,
+      175.5,
+      276.1,
+      160.3,
+      1.235
+    ],
+    "changed": 3068,
+    "residual": 0
+  },
+  {
+    "id": "guide-swap",
+    "zone": "Hai đầu dãy D 08",
+    "difficulty": "Vừa",
+    "description": "Người áo đen cầm điện thoại đứng sau ghế lập trình viên. Người đeo kính đứng ở cuối dãy D 08.",
+    "view": [
+      296.5,
+      155,
+      273.9,
+      153.68,
+      1.39
+    ],
+    "changed": 7501,
     "residual": 0
   },
   {
@@ -401,7 +326,7 @@
       160.3,
       1.245
     ],
-    "changed": 1859,
+    "changed": 1958,
     "residual": 0
   },
   {
@@ -416,7 +341,7 @@
       153.68,
       1.41
     ],
-    "changed": 4445,
+    "changed": 4466,
     "residual": 0
   },
   {
@@ -431,52 +356,7 @@
       98.3,
       1.204
     ],
-    "changed": 3204,
-    "residual": 0
-  },
-  {
-    "id": "seat-swap",
-    "zone": "Dãy D 10 và D 11",
-    "difficulty": "Khó",
-    "description": "Người áo vàng và người áo xanh ngọc đổi ghế cho nhau ở hai đầu dãy.",
-    "view": [
-      368.3,
-      78,
-      368.3,
-      99,
-      1.19
-    ],
-    "changed": 12068,
-    "residual": 0
-  },
-  {
-    "id": "one-row-over",
-    "zone": "Dãy D 13 và D 14",
-    "difficulty": "Vừa",
-    "description": "Người đeo tai nghe đỏ chuyển từ D 13 sang đầu dãy D 14.",
-    "view": [
-      469.3,
-      78,
-      469.3,
-      99,
-      1.16
-    ],
-    "changed": 16670,
-    "residual": 0
-  },
-  {
-    "id": "late-meeting",
-    "zone": "Phòng Mộc",
-    "difficulty": "Dễ",
-    "description": "Hai người áo tím và áo xanh lá rời khu bàn nhóm để họp trong phòng Mộc.",
-    "view": [
-      481,
-      81,
-      479,
-      49,
-      1.19
-    ],
-    "changed": 4619,
+    "changed": 3266,
     "residual": 0
   }
 ]

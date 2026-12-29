@@ -1,4 +1,5 @@
 import { Cloth } from './cloth'
+import { collar, neckJoint, skullOffset } from './collar'
 import { walkingRig, patrolSample } from './patrol'
 import * as T from 'three'
 import { head } from './portrait'
@@ -6,7 +7,6 @@ import { type Studio } from './studio'
 import { type Events } from './events'
 import { X, Z } from './plan'
 
-type V = [number, number, number]
 const black = 0x1c2025
 function person(s: Studio, e: Events, i: 0 | 1) {
   const front = i === 0
@@ -41,14 +41,9 @@ function person(s: Studio, e: Events, i: 0 | 1) {
       [1.499, 0.057, 0.062],
     ],
     0,
-    0.0035,
+    0.0013,
   )
-  torso.form(skin, [
-    [1.398, 0.148, 0.146],
-    [1.471, 0.152, 0.156],
-    [1.538, 0.126, 0.115, 0.011],
-    [1.589, 0.115, 0.114, 0.019],
-  ])
+  collar(torso, front, shirt, trim, skin)
   torso.form(pants, [
     [0.76, 0.267, 0.168],
     [0.808, 0.366, 0.206],
@@ -60,49 +55,6 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     [0.944, 0.381, 0.248],
   ])
   torso.box(0x8e9496, [0, 0.924, 0.127], [0.066, 0.033, 0.009])
-  for (const side of [-1, 1]) {
-    const x = side * 0.098
-    if (front) {
-      torso.form(
-        pants,
-        [
-          [0.087, 0.144, 0.15, -0.006],
-          [0.124, 0.158, 0.164, 0.004],
-          [0.153, 0.147, 0.142, -0.002],
-          [0.31, 0.15, 0.169, -0.008],
-          [0.417, 0.152, 0.165, 0.018],
-          [0.454, 0.153, 0.189, 0.014],
-          [0.487, 0.162, 0.188],
-          [0.611, 0.166, 0.191],
-          [0.787, 0.186, 0.209],
-          [0.84, 0.179, 0.184],
-        ],
-        x,
-        0.0034,
-      )
-      torso
-        .orb(shoe, [x, 0.08, 0.036], [0.133, 0.132, 0.267], [0, side * 0.14, 0])
-        .orb(0x12161b, [x, 0.033, 0.04], [0.139, 0.056, 0.286], [0, side * 0.14, 0])
-      for (let j = 0; j < 4; j++)
-        torso.box(0x565756, [x, 0.134 - j * 0.004, 0.036 + j * 0.015], [0.068, 0.006, 0.007])
-    }
-    const a: V = [side * 0.022, 1.408, 0.141],
-      b: V = [side * 0.071, 1.512, 0.031]
-    const c: V = [side * 0.114, 1.396, 0.131],
-      d: V = [side * 0.089, 1.47, -0.04]
-    torso.patch(trim, a, b, c).patch(shirt, b, d, c)
-    if (front) {
-      torso
-        .strip(0xb52b41, [side * 0.088, 1.484, 0.034], [side * 0.092, 1.414, 0.12], 0.018)
-        .strip(0xc42e4a, [side * 0.092, 1.414, 0.12], [side * 0.037, 1.264, 0.145], 0.019)
-        .strip(0xab223e, [side * 0.037, 1.264, 0.145], [0, 1.163, 0.141], 0.018)
-    }
-  }
-  torso.patch(skin, [-0.042, 1.47, 0.086], [0.042, 1.47, 0.086], [0, 1.39, 0.132])
-  if (front)
-    torso
-      .strip(0xb68b2c, [-0.047, 1.468, 0.095], [0, 1.378, 0.137], 0.007)
-      .strip(0xb68b2c, [0.048, 1.468, 0.095], [0, 1.378, 0.137], 0.007)
   if (front) {
     torso
       .box(0x9da9af, [0, 1.15, 0.149], [0.021, 0.041, 0.012])
@@ -114,22 +66,29 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     torso.strip(0xd3dbdf, [0, 1.371, 0.135], [0, 0.953, 0.129], 0.028)
     torso.box(0xc3cdd4, [0.111, 1.302, 0.117], [0.108, 0.018, 0.016], [0, 0.305, 0])
   }
-  for (let j = 0; j < (front ? 2 : 6); j++)
+  for (let j = 0; j < (front ? 1 : 6); j++)
     torso.orb(front ? 0xa6aaad : 0xc1cace, [0, 1.355 - j * 0.071, 0.14], [0.012, 0.012, 0.008])
   torso.join(root, mat)
-  const step = front ? null : walkingRig(root, mat, pants, shoe)
+  // Either colleague can take the patrol. Only the person behind the glass walks.
+  const step = walkingRig(root, mat, pants, shoe)
+  let patrolling = !front
   const body = e.physics.dynamic(x, z, 0.24, 0.24)
   const pivot = new T.Group()
-  pivot.position.set(0, 1.625, 0.035)
+  pivot.name = 'Khớp gáy'
+  pivot.position.set(...neckJoint)
   root.add(pivot)
-  pivot.add(head(s, i))
+  const skull = new T.Group()
+  skull.name = 'Đầu'
+  skull.position.set(...skullOffset)
+  pivot.add(skull)
+  skull.add(head(s, i))
   const ears = new Cloth()
   for (const side of [-1, 1]) {
     ears
       .orb(skin, [side * 0.085, -0.016, -0.001], [0.027, 0.064, 0.039], [0.08, 0, -side * 0.098])
       .orb(front ? 0x875442 : 0xb76d58, [side * 0.093, -0.015, 0.009], [0.013, 0.044, 0.018])
   }
-  ears.join(pivot, mat)
+  ears.join(skull, mat)
   const arms: { side: number; arm: T.Mesh; fore: T.Mesh; hand: T.Mesh }[] = []
   for (const side of [-1, 1]) {
     const upper = new Cloth()
@@ -143,6 +102,7 @@ function person(s: Studio, e: Events, i: 0 | 1) {
         [0.031, 0.132, 0.133],
         [0.061, 0.093, 0.102],
         [0.074, 0.015, 0.018],
+        [0.075, 0.001, 0.001],
       ],
       0,
       0.002,
@@ -242,15 +202,16 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     body.r = x + 0.24
   }
   function animate(t: number) {
-    if (!step || unusual) return
+    if (!patrolling || unusual) return
     normal()
     const pose = patrolSample(t)
     move(pose.x, pose.bob, pose.yaw)
     step(pose)
     walker.stepIndex = pose.stepIndex
-    // The free arm swings opposite the leading leg. Keep the clipboard anchored.
-    arms[1].arm.rotation.x += 0.285 * pose.swing
-    arms[1].fore.rotation.x -= 0.055 * Math.abs(pose.swing)
+    // Leave the phone or clipboard in the occupied hand.
+    const free = arms[front ? 0 : 1]
+    free.arm.rotation.x += (front ? -1 : 1) * 0.285 * pose.swing
+    free.fore.rotation.x -= 0.055 * Math.abs(pose.swing)
     pivot.rotation.set(
       0.024 + 0.042 * Math.cos(1.45 * t),
       -0.35 * pose.yaw + 0.105 * Math.sin(t * 1.63),
@@ -258,12 +219,25 @@ function person(s: Studio, e: Events, i: 0 | 1) {
       'YXZ',
     )
   }
+  function assignPatrol(on: boolean) {
+    patrolling = on
+    root.position.z = Z(on ? 67.15 : 84.35)
+    body.t = root.position.z - 0.24
+    body.b = root.position.z + 0.24
+    normal()
+    if (on) animate(0)
+    else {
+      move(X(286.3), 0, 0.481)
+      step()
+      walker.stepIndex = -1
+    }
+  }
   function release() {
     unusual = false
     normal()
     animate(0)
   }
-  release()
+  assignPatrol(!front)
   const acting = (t: number) => {
     normal()
     const { arm, fore, hand, side } = arms[front ? 0 : 1]
@@ -283,13 +257,13 @@ function person(s: Studio, e: Events, i: 0 | 1) {
   }
   const meta = front
     ? ['wave', 'Cuối dãy D 08', 'Người mặc áo đen nghiêng đầu và vẫy tay chậm, lặp đi lặp lại.']
-    : ['knock', 'Kính phòng Vân', 'Người mặc áo trắng giơ bàn tay lên gõ vào kính liên tục.']
+    : ['knock', 'Kính phòng Vân', 'Người áo trắng dừng đi lại và gõ liên tục lên kính phòng Vân.']
   e.add(
     [meta[0], meta[1], 'Dễ', meta[2], front ? [296.5, 100, x, z, 1.41] : [549, 81, x, z, 1.45]],
     () => {
       unusual = true
       walker.stepIndex = -1
-      if (step) {
+      if (patrolling) {
         move(X(x), 0, -0.45)
         step()
       }
@@ -303,6 +277,9 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     root.rotation.y,
     body.l,
     body.r,
+    body.t,
+    body.b,
+    +patrolling,
     +unusual,
     pivot.rotation.x,
     pivot.rotation.y,
@@ -316,10 +293,33 @@ function person(s: Studio, e: Events, i: 0 | 1) {
   } else {
     s.bake.light(X(568), Z(z), 2.13, 0.39, [0.96, 0.89, 0.82])
   }
-  return { root, animate, walker }
+  return { root, animate, walker, assignPatrol }
 }
 export function staff(s: Studio, e: Events) {
-  const polo = person(s, e, 0),
-    visitor = person(s, e, 1)
-  return { people: [polo.root, visitor.root], animate: visitor.animate, walker: visitor.walker }
+  const polo = person(s, e, 0)
+  const shirt = person(s, e, 1)
+  let patrol = shirt
+  function swap(on: boolean) {
+    polo.assignPatrol(on)
+    shirt.assignPatrol(!on)
+    patrol = on ? polo : shirt
+  }
+  e.add(
+    [
+      'patrol-swap',
+      'Cuối dãy D 08 và phòng Vân',
+      'Vừa',
+      'Áo trắng đứng ở cuối dãy D 08. Người áo đen cầm điện thoại đi sau kính phòng Vân thay anh ấy.',
+      [296.5, 101, 286.3, 84.35, 1.38],
+    ],
+    () => swap(true),
+    () => swap(false),
+  )
+  return {
+    people: [polo.root, shirt.root],
+    animate: (t: number) => patrol.animate(t),
+    get walker() {
+      return patrol.walker
+    },
+  }
 }

@@ -189,7 +189,7 @@ export class Game {
     this.prepare()
     this.setScreen('game')
     notify(
-      'Lượt ghi nhớ   ·   Văn phòng bình thường\nQuan sát trên đường đến cổng B. Lượt này không tính điểm.',
+      'Lượt ghi nhớ   ·   Văn phòng bình thường\nNhớ vị trí của 5 người và đồ vật trên đường tới B. Lượt này không tính điểm.',
       6600,
     )
     this.draw()

@@ -65,7 +65,7 @@ test('Seed is reproducible, conditions, no consecutive duplicates and reset befo
   const items = ['a', 'b', 'c', 'd'].map((id): Anomaly => ({
     id,
     zone: 'test',
-    difficulty: 'Vừa',
+    difficulty: 'Dễ',
     description: id,
     condition: () => id !== 'd',
     apply() {
@@ -95,4 +95,45 @@ test('Seed is reproducible, conditions, no consecutive duplicates and reset befo
   engine.chance = 0
   assert.equal(engine.next({ round: 1, progress: 0 }), null)
   assert.equal(state, '')
+})
+
+test('The first four scored rounds only draw easy events, not four anomalies or four correct decisions', () => {
+  const items = (['Dễ', 'Dễ', 'Vừa', 'Khó'] as const).map((difficulty, i): Anomaly => ({
+    id: String(i),
+    zone: '',
+    description: '',
+    difficulty,
+    condition: () => true,
+    apply() {},
+    reset() {},
+  }))
+  const engine = new AnomalyEngine(items, 720, 1)
+  const run = new Run()
+  assert.equal(engine.next({ round: 0, progress: 0 }), null)
+  run.choose('B')
+  for (let i = 1; i <= 4; i++) {
+    engine.chance = i === 2 ? 0 : 1
+    const id = engine.next({ round: run.round + 1, progress: run.progress })
+    run.startRound(id)
+    if (i === 2) assert.equal(id, null)
+    else assert.equal(engine.current?.difficulty, 'Dễ')
+    run.choose('B')
+  }
+  assert.equal(run.round, 4)
+  assert.equal(run.progress, 0)
+  engine.chance = 1
+  const all = new Set<string>()
+  for (let seed = 0; seed < 300; seed++) {
+    engine.reseed(seed)
+    for (let round = 1; round <= 5; round++) {
+      engine.next({ round, progress: round < 5 ? 7 : 0 })
+      if (round < 5) assert.equal(engine.current?.difficulty, 'Dễ')
+      else all.add(engine.current!.difficulty)
+    }
+  }
+  assert.deepEqual([...all].sort(), ['Dễ', 'Khó', 'Vừa'])
+  run.reset()
+  assert.equal(run.round, 0)
+  assert.equal(new AnomalyEngine(items.slice(2), 5, 1).next({ round: 4, progress: 0 }), null)
+  assert.equal(new AnomalyEngine(items, 1).chance, 0.55)
 })

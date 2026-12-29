@@ -4,8 +4,7 @@ import { X, Z } from './plan'
 import type { Events } from './events'
 import { ink, screen } from './textures'
 const pi = Math.PI
-const dark = 0x1b2329,
-  rubber = 0x15191b
+const dark = 0x1b2329
 
 function printer(s: Studio, e: Events) {
   const px = X(316.45),
@@ -181,41 +180,7 @@ function clock(s: Studio, e: Events) {
   )
   return tick
 }
-function human(s: Studio, e: Events) {
-  const m = s.actor(X(478.9), 0, Z(31))
-  const suit = 0x181c22,
-    skin = 0xad9282,
-    shirt = 0xe1e3dd
-  // Seated figure faces +Z, hands on the far edge of the conference table.
-  m.ell(0, 0.834, 0, 0.476, 0.727, 0.286, suit)
-    .ell(0, 1.03, 0, 0.55, 0.275, 0.277, suit)
-    .ell(0, 0.921, 0.118, 0.219, 0.393, 0.069, shirt)
-    .cyl(0, 1.147, 0.016, 0.146, 0.174, 0.15, skin)
-    .ell(0, 1.347, 0.046, 0.228, 0.317, 0.246, skin, 0, 0.183)
-    .ell(0, 1.405, 0.013, 0.257, 0.252, 0.264, 0x161416, 0, 0.248)
-    .ell(0, 1.342, 0.147, 0.203, 0.137, 0.062, 0x201d1b, 0, 0.17)
-    .ell(0, 1.28, 0.164, 0.035, 0.058, 0.036, skin)
-    .box(0, 1.022, 0.163, 0.036, 0.204, 0.02, 0x42262a)
-  for (const k of [-1, 1]) {
-    m.ell(0.243 * k, 0.926, 0.049, 0.155, 0.429, 0.206, suit, 0, -0.53, -0.09 * k)
-      .ell(0.206 * k, 0.802, 0.36, 0.146, 0.139, 0.411, suit, -k * 0.199)
-      .ell(0.171 * k, 0.804, 0.539, 0.142, 0.115, 0.082, shirt)
-      .ell(0.146 * k, 0.798, 0.655, 0.114, 0.063, 0.195, skin, -k * 0.38)
-      .ell(0.139 * k, 0.544, 0.256, 0.208, 0.193, 0.546, suit)
-      .ell(0.14 * k, 0.334, 0.426, 0.19, 0.486, 0.17, suit)
-      .ell(0.14 * k, 0.088, 0.477, 0.146, 0.139, 0.323, 0x101315)
-  }
-  e.swap(
-    [
-      'visitor',
-      'Phòng Mộc',
-      'Dễ',
-      'Một người mặc vest ngồi bất động đối diện kính phòng Mộc.',
-      [479, 81, 479, 31, 1.28],
-    ],
-    [],
-    [m],
-  )
+function meetingScreen(s: Studio, e: Events) {
   const face = s.actor(X(575), 1.622, Z(21) + 0.097)
   face.card(0, 0, 0, 3.59, 1.89, screen(s, 'face'))
   e.swap(
@@ -226,47 +191,6 @@ function human(s: Studio, e: Events) {
 }
 
 function things(s: Studio, e: Events) {
-  // Rotary telephone, including loose coiled lead.
-  const phone = s.actor(X(282.7), 0.766, Z(136), pi * 0.36)
-  phone
-    .box(0, 0.061, 0, 0.325, 0.12, 0.266, 0xb91a14, 0, 0.081)
-    .cyl(0, 0.128, 0.034, 0.166, 0.016, 0.166, rubber, 0.081)
-    .cyl(0, 0.139, 0.034, 0.086, 0.009, 0.086, 0xe7d6ac, 0.081)
-    .ell(0, 0.208, -0.063, 0.414, 0.083, 0.085, 0xcb211a)
-  for (const j of [-1, 1]) {
-    phone
-      .ell(j * 0.165, 0.177, -0.06, 0.117, 0.088, 0.137, 0xa81813)
-      .box(0.11 * j, 0.135, -0.06, 0.038, 0.09, 0.065, 0x881f15)
-  }
-  for (let i = 0; i < 10; i++) {
-    const a = i * pi * 0.2
-    phone.cyl(0.064 * Math.cos(a), 0.141, 0.034 + 0.064 * Math.sin(a), 0.024, 0.012, 0.024, white, 0.081)
-  }
-  for (let i = 0; i < 23; i++)
-    phone.part(
-      'tire',
-      -0.19 - i * 0.008,
-      0.079 + 0.08 * Math.cos(i * 0.119),
-      -0.051 + i * 0.005,
-      0.039,
-      0.039,
-      0.032,
-      dark,
-      0,
-      1.54,
-      0,
-    )
-  e.swap(
-    [
-      'hotline',
-      'Dãy D 08',
-      'Vừa',
-      'Một điện thoại bàn đỏ kiểu cũ nằm giữa hai máy tính.',
-      [296.5, 149, 283, 136, 0.92],
-    ],
-    [],
-    [phone],
-  )
   const tower = s.actor(X(310), 0.764, Z(121))
   for (let i = 0; i < 17; i++) {
     const x = (s.rnd() - 0.5) * 0.08,
@@ -325,7 +249,7 @@ function things(s: Studio, e: Events) {
 const white = 0xd4dad5
 export function props(s: Studio, e: Events) {
   printer(s, e)
-  human(s, e)
+  meetingScreen(s, e)
   things(s, e)
   return clock(s, e)
 }

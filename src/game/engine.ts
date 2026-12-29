@@ -1,4 +1,6 @@
 export type Difficulty = 'Dễ' | 'Vừa' | 'Khó'
+/** Number of scored rounds after the unscored memory walk. */
+export const EASY_ROUNDS = 4
 export interface Context {
   progress: number
   round: number
@@ -58,8 +60,11 @@ export class AnomalyEngine {
   }
   next(state: Context) {
     this.clear()
-    if (this.rng() >= this.chance) return null
-    const pool = this.items.filter((a) => a.id !== this.last && a.condition(state))
+    if (state.round < 1 || this.rng() >= this.chance) return null
+    const pool = this.items.filter(
+      (a) =>
+        a.id !== this.last && (state.round > EASY_ROUNDS || a.difficulty === 'Dễ') && a.condition(state),
+    )
     return this.activate(pool[Math.floor(this.rng() * pool.length)]?.id ?? null)
   }
   update(dt: number) {

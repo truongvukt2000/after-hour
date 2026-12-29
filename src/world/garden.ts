@@ -168,79 +168,13 @@ function decorations(s: Studio, e: Events) {
   )
   for (const x of [616, 642, 675]) s.base.card(X(x), 1.58, Z(116) - 0.046, 1.08, 1.52, poster(s, 3), pi)
 }
-function trails(s: Studio, e: Events) {
-  const shoe = s.label(
-    'sole',
-    148,
-    320,
-    (c, w, h) => {
-      c.fillStyle = '#482522'
-      c.beginPath()
-      c.ellipse(78, 98, 60, 95, 0.03, 0, 7)
-      c.fill()
-      c.beginPath()
-      c.ellipse(75, 261, 48, 49, 0, 0, 7)
-      c.fill()
-      c.globalCompositeOperation = 'destination-out'
-      for (let i = 0; i < 12; i++) c.fillRect(0, i * 26, w, 5)
-      c.fillRect(50, 0, 6, h)
-      c.fillRect(95, 0, 6, h)
-      const r = randomStream(222)
-      for (let i = 0; i < 500; i++) c.fillRect(w * r(), h * r(), r() * 7, r() * 5)
-    },
-    0.22,
-    true,
-  )
-  const steps = s.actor(X(370), 0.015, Z(81))
-  for (let i = 0; i < 9; i++)
-    steps.card(
-      i * 0.532,
-      0,
-      i % 2 ? 0.115 : -0.116,
-      0.184,
-      0.339,
-      shoe,
-      -pi / 2 + (i % 2 ? 0.117 : -0.152),
-      -pi / 2,
-    )
-  e.swap(
-    [
-      'footprints',
-      'Hành lang trên',
-      'Vừa',
-      'Dấu giày sẫm màu kéo dài từ cột đến phòng họp.',
-      [354, 81, 383, 81, 0],
-    ],
-    [],
-    [steps],
-  )
+function exitLights(s: Studio, e: Events) {
   const cctv = s.at(X(677) - 0.188, 0, Z(73) + 0.125, -pi * 0.37)
   cctv
     .cyl(0, 2.687, 0, 0.186, 0.124, 0.186, 0xcacec7)
     .box(0, 2.543, 0.068, 0.185, 0.134, 0.352, 0xb8cabf, 0, 0.297)
     .cyl(0, 2.475, 0.248, 0.115, 0.08, 0.115, 0x192932, 1.855)
     .bulb(0.068, 2.442, 0.24, 0.023, 0.019, 0.018, 0xe34b36)
-  const x = X(640),
-    z = Z(81)
-  const many = s.actor(x, 0, z)
-  for (let i = 0; i < 6; i++) {
-    many
-      .box(i * 0.617, 2.85, 0, 0.034, 0.39, 0.034, 0x687577)
-      .box(i * 0.617, 2.598, 0, 0.374, 0.153, 0.208, 0xabb8b4, 0, 0, 0.26)
-      .cyl(i * 0.617 - 0.187, 2.538, 0, 0.131, 0.107, 0.131, 0x20272e, 0, 1.83)
-      .bulb(i * 0.617 - 0.228, 2.519, 0.043, 0.017, 0.028, 0.038, 0xee473a)
-  }
-  e.swap(
-    [
-      'witness',
-      'Gần cổng B',
-      'Dễ',
-      'Sáu camera an ninh chĩa vào lối đi trước cổng B.',
-      [610, 81, 648, 81, 2.57],
-    ],
-    [],
-    [many],
-  )
   const emergency = s.actor(X(680), 0, Z(81))
   for (let i = 0; i < 3; i++) {
     emergency
@@ -258,5 +192,5 @@ function trails(s: Studio, e: Events) {
 }
 export function garden(s: Studio, e: Events) {
   decorations(s, e)
-  trails(s, e)
+  exitLights(s, e)
 }

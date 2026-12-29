@@ -7,40 +7,36 @@ const texts = {
   point: 'Ngón tay đổi hướng',
   hush: 'Hãy im lặng',
   'seat-swap': 'Đổi chỗ trong đêm',
-  'one-row-over': 'Tai nghe đỏ ở dãy kế bên',
-  'late-meeting': 'Cuộc họp ngoài lịch',
+  'guide-swap': 'Đổi chỗ ở hai đầu dãy',
+  'patrol-swap': 'Đổi ca sau lớp kính',
   wave: 'Bàn tay vẫy',
   knock: 'Sau lớp kính',
   'floor-zero': 'Tầng không',
   stay: 'Lời nhắn trên tường',
-  'lost-name': 'Biển phòng lạ',
   pulse: 'Đèn chập chờn',
-  backwards: 'Ghế xoay ngược',
   restless: 'Ghế tự trượt',
-  'empty-row': 'Chỗ trống',
-  quorum: 'Thiếu ghế họp',
   'wrong-desk': 'Số bàn sai',
   overtime: 'Màn hình tự sáng',
   warning: 'Cảnh báo đỏ',
   'print-job': 'Lệnh in lúc nửa đêm',
-  visitor: 'Vị khách lặng im',
   eyes: 'Ánh mắt trên màn hình',
-  hotline: 'Đường dây đỏ',
   archive: 'Tháp hồ sơ',
   coffee: 'Cốc cà phê lơ lửng',
   counterclock: 'Thời gian đảo chiều',
   scarlet: 'Tán cây đỏ',
   roots: 'Cây mọc ngược',
   inverted: 'Biển treo ngược',
-  footprints: 'Dấu chân',
-  witness: 'Sáu chiếc camera',
   lockdown: 'Đèn báo động',
 }
 const order = Object.keys(texts)
 const shots = JSON.parse(readFileSync(resolve(folder, 'checks.json'), 'utf8')).sort(
   (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
 )
-if (shots.some((a) => a.residual > 5 || a.changed < 60 || !texts[a.id]))
+if (
+  new Set(shots.map((a) => a.id)).size !== order.length ||
+  shots.length !== order.length ||
+  shots.some((a) => a.residual > 5 || a.changed < 60 || !texts[a.id])
+)
   throw Error('Incomplete comparison')
 const jpeg = (name) =>
   'data:image/jpeg;base64,' + readFileSync(resolve(folder, name + '.jpg')).toString('base64')
@@ -97,7 +93,7 @@ footer{padding-top:22px;border-top:1px solid #254046}
 </svg><small id="camera"></small></section>
 <section><span class="label" id="code"></span><p id="result"></p></section></aside></main>
 <footer><details><summary>Cách kiểm tra hình ảnh</summary>
-<p>Mỗi lần so sánh dùng cùng góc nhìn, độ phân giải và hạt nhiễu của khung hình. Đo ảnh chuẩn, bật hiện tượng trong 0,25 giây rồi chụp ảnh thứ hai. Sau khi chạy thêm 3,77 giây, khôi phục hiện tượng và chụp lại. Các số đo lấy trực tiếp từ canvas trước khi nén JPEG.</p>
+<p>Mỗi lần so sánh dùng cùng góc nhìn, độ phân giải và hạt nhiễu của khung hình. Đo ảnh chuẩn, bật hiện tượng rồi chụp ảnh thứ hai sau 1,15 giây với cử chỉ tương tác hoặc 0,25 giây với các hiện tượng còn lại. Sau khi chạy thêm 3,77 giây, khôi phục hiện tượng và chụp lại. Các số đo lấy trực tiếp từ canvas trước khi nén JPEG.</p>
 <p>Đếm một pixel thay đổi nếu tổng chênh lệch tuyệt đối ở ba kênh màu lớn hơn 54. Khi kiểm tra khôi phục, dùng ngưỡng 6. Đây là ảnh tĩnh của hiện tượng. Các thay đổi chuyển động được xem đầy đủ qua chế độ debug của game.</p></details>
 <mark>${shots.length}/${shots.length} ĐẠT &nbsp; · &nbsp; ${residual} PIXEL CÒN KHÁC SAU RESET</mark></footer>
 <script>

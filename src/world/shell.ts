@@ -152,22 +152,12 @@ export function architecture(s: Studio, e: Events) {
       z = i === 3 ? 89 : 73
     const at = s.at(X(x), 0, Z(z), yaw)
     at.box(0, 1.52, 0.02, 0.76, 3.04, 0.14, 0x2b373e).box(0, 1.73, 0.105, 0.717, 0.435, 0.042, inkBlack)
-    const label = s.actor(X(x), 0, Z(z), yaw)
-    label.card(0, 1.73, 0.13, 0.695, 0.413, roomSign(s, i + 1, ['MỘC', 'VÂN', 'LAM', 'HẢI'][i]))
+    at.card(0, 1.73, 0.13, 0.695, 0.413, roomSign(s, i + 1, ['MỘC', 'VÂN', 'LAM', 'HẢI'][i]))
     at.box(0.44, 1.31, 0, 0.058, 2.62, 0.11, inkBlack)
       .box(1.54, 1.31, 0, 0.058, 2.62, 0.11, inkBlack)
       .box(0.56, 1.17, 0.119, 0.032, 0.53, 0.041, 0xc0c9c7)
     for (const y of [0.94, 1.4]) at.box(0.56, y, 0.07, 0.033, 0.033, 0.09, 0xb8c3c3)
     at.bulb(0.002, 2.09, 0.12, 0.38, 0.013, 0.02, 0x73ffda)
-    if (!i) {
-      const alt = s.actor(X(x), 0, Z(z), yaw)
-      alt.card(0, 1.73, 0.13, 0.695, 0.413, roomSign(s, 0, 'MẤT'))
-      e.swap(
-        ['lost-name', 'Phòng Mộc', 'Khó', 'Biển 01 MỘC thành 00 MẤT.', [424, 81, x, 73, 1.73]],
-        [label],
-        [alt],
-      )
-    }
   }
   // Building identity, alternating framed prints, acoustic panels.
   for (const x of [181, 350, 519]) {

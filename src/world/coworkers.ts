@@ -257,7 +257,9 @@ function lower(parent: T.Group, id: Actor, mat: T.Material, seated: boolean) {
 
 function seated(s: Studio, index: number, mat: T.Material) {
   const id = index === 0 ? 2 : 4
-  const { x, z, yaw, distance } = keyboardPose(index)
+  const home = keyboardPose(index)
+  const { x, z, yaw } = home
+  let distance = home.distance
   const root = at(s.scene, index ? 'D 12 · Phân tích dữ liệu' : 'D 08 · Lập trình', [x, 0.009, z])
   root.rotation.y = yaw
   const upper = at(root, 'Thân', [0, 0.601, 0])
@@ -345,7 +347,17 @@ function seated(s: Studio, index: number, mat: T.Material) {
     armMotion.forEach((fn) => fn(t, reaction))
   }
   animate(0)
-  return { root, animate }
+  return {
+    root,
+    animate,
+    takeSeat(destination: number) {
+      const pose = keyboardPose(destination)
+      root.position.set(pose.x, 0.009, pose.z)
+      root.rotation.y = pose.yaw
+      distance = pose.distance
+      animate(0)
+    },
+  }
 }
 
 function mentor(s: Studio, e: Events, mat: T.Material) {
@@ -381,9 +393,22 @@ function mentor(s: Studio, e: Events, mat: T.Material) {
   e.physics.dynamic(x, z, 0.244, 0.23)
   s.bake.shadow(X(x), Z(z), 0.344, 0.315, 0.39, 0.78)
   s.bake.light(X(x), Z(z), 1.85, 0.38, [1, 0.83, 0.648])
+  let away = false
   const aim = new T.Vector3(),
     shoulder = new T.Vector3()
   function animate(t: number, reaction: Reaction | null = null) {
+    if (away) {
+      // Both arms rest at the sides away from the monitor. No pointing at the player.
+      upper.rotation.set(0.043, 0, 0, 'YXZ')
+      facePivot.rotation.set(0.054, 0.085 * Math.sin(t), -0.034, 'YXZ')
+      relaxed.rotation.y = 0
+      sleeve([-0.19, 1.342, 0.046], [-0.24, 1.102, 0.069])
+      hem([-0.233, 1.139, 0.066], [-0.24, 1.102, 0.069])
+      forearm([-0.24, 1.102, 0.069], [-0.269, 0.865, 0.166])
+      finger.palm.position.set(-0.269, 0.865, 0.166)
+      finger.palm.rotation.set(pi / 2, -0.08, -1.04)
+      return
+    }
     const phase = (reaction?.workTime ?? t) * 1.129
     upper.rotation.set(0.329 + 0.023 * Math.sin(phase), 0, 0, 'YXZ')
     facePivot.rotation.set(
@@ -434,11 +459,61 @@ function mentor(s: Studio, e: Events, mat: T.Material) {
     finger.palm.rotateZ(-0.81)
   }
   animate(0)
-  return { root, animate }
+  return {
+    root,
+    animate,
+    leaveMonitor(on: boolean) {
+      away = on
+      finger.digits[0].rotation.x = on ? 1.06 : 0.016
+      animate(0)
+    },
+  }
 }
-export function coworkers(s: Studio, e: Events) {
+export function coworkers(s: Studio, e: Events, polo: T.Group) {
   const mat = s.shader(null, 0.145, 0, { TAILOR: 1 })
-  const all = [seated(s, 0, mat), mentor(s, e, mat), seated(s, 1, mat)]
+  const developer = seated(s, 0, mat)
+  const guide = mentor(s, e, mat)
+  const analyst = seated(s, 1, mat)
+  const all = [developer, guide, analyst]
+  // The original objects move, so the photo, clothing and positional audio stay together.
+  function swapSeats(on: boolean) {
+    developer.takeSeat(on ? 1 : 0)
+    analyst.takeSeat(on ? 0 : 1)
+  }
+  e.add(
+    [
+      'seat-swap',
+      'Dãy D 08 và D 12',
+      'Khó',
+      'Người gõ phím và người xem báo cáo đổi ghế giữa D 08 và D 12.',
+      [292, 175.5, 276.1, 160.3, 1.235],
+    ],
+    () => swapSeats(true),
+    () => swapSeats(false),
+  )
+  const corner = polo.position.clone(),
+    desk = guide.root.position.clone()
+  const cornerYaw = polo.rotation.y,
+    deskYaw = guide.root.rotation.y
+  // Both standing spots stay occupied, so their collision boxes remain in place.
+  function swapGuides(on: boolean) {
+    polo.position.copy(on ? desk : corner)
+    polo.rotation.y = on ? deskYaw : cornerYaw
+    guide.root.position.copy(on ? corner : desk)
+    guide.root.rotation.y = on ? cornerYaw : deskYaw
+    guide.leaveMonitor(on)
+  }
+  e.add(
+    [
+      'guide-swap',
+      'Hai đầu dãy D 08',
+      'Vừa',
+      'Người áo đen cầm điện thoại đứng sau ghế lập trình viên. Người đeo kính đứng ở cuối dãy D 08.',
+      [296.5, 155, 273.9, 153.68, 1.39],
+    ],
+    () => swapGuides(true),
+    () => swapGuides(false),
+  )
   const meta: Parameters<Events['add']>[0][] = [
     [
       'stare',
@@ -479,7 +554,14 @@ export function coworkers(s: Studio, e: Events) {
     )
     const head = actor.root.getObjectByName('Đầu')!
     const hand = actor.root.getObjectByName(['Bàn tay', 'Chỉ vào màn hình', 'Ra hiệu im lặng'][i])!
-    e.checks.push(() => [+f.armed, ...head.quaternion, ...hand.position, ...hand.quaternion])
+    e.checks.push(() => [
+      ...actor.root.position,
+      actor.root.rotation.y,
+      +f.armed,
+      ...head.quaternion,
+      ...hand.position,
+      ...hand.quaternion,
+    ])
     return f
   })
   const animate = (t: number, viewer: Point = entrance) =>

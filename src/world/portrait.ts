@@ -170,8 +170,15 @@ export function head(s: Studio, person: Identity) {
       const hairline =
         person === 4 ? 0.86 - 0.15 * Math.abs(x) : person === 3 ? 0.831 : 0.73 - 0.124 * Math.abs(x)
       const edgeMask = person >= 2 ? 1 - T.MathUtils.smoothstep(t, hairline, hairline + 0.113) : 1
+      // The two standing photos end near the jawline. Fade to skin before
+      // their background or shirt collar can curve around the side of the chin.
+      const jaw = person < 2 ? 1 - T.MathUtils.smoothstep(t, 0.14, 0.43) : 0
       const k =
-        T.MathUtils.smoothstep(z, person >= 2 ? 0.01 : -0.075, person >= 2 ? 0.55 : 0.451) *
+        T.MathUtils.smoothstep(
+          z,
+          person >= 2 ? 0.01 : 0.04 + jaw * 0.32,
+          person >= 2 ? 0.55 : 0.53 + jaw * 0.27,
+        ) *
         (1 - scalp) *
         edgeMask
       const hairCol = [

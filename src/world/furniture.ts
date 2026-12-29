@@ -49,22 +49,14 @@ export function taskChair(m: Model, col = chairColor, arms = true, detail = true
   }
 }
 function seatsAndEvents(s: Studio, e: Events) {
-  const picks: Record<string, Model> = {}
-  const choose = [
-    'desk-8-1-4',
-    'desk-8-1-0',
-    'desk-9--1-0',
-    'desk-10--1-0',
-    'meet-0-1-1',
-    'meet-0-1-2',
-    'meet-0-1-3',
-  ]
+  const slidingSeat = 'desk-8-1-0'
+  let slide!: Model
   for (const a of seats) {
     const close = a.x >= 260 && a.x < 510 && a.z <= 168 && (a.z < 115 || a.x < 353 || a.z > 153)
-    const dyn = choose.includes(a.key)
+    const dyn = a.key === slidingSeat
     const yaw = a.yaw + (s.rnd() - 0.5) * (['desk-7--1-4', 'desk-11-1-0'].includes(a.key) ? 0 : 0.14)
     const m = dyn ? s.actor(X(a.x), 0, Z(a.z), yaw) : s.at(X(a.x), 0, Z(a.z), yaw)
-    if (dyn) picks[a.key] = m
+    if (dyn) slide = m
     const col =
       a.kind === 'lounge'
         ? a.x < 558
@@ -78,44 +70,17 @@ function seatsAndEvents(s: Studio, e: Events) {
     taskChair(m, a.key === 'desk-8-1-4' ? 0x91b3ab : col, a.kind !== 'team', close)
     if (!dyn) s.bake.shadow(X(a.x), Z(a.z), 0.34, 0.36, 0.41, 0.74)
   }
-  const rot = picks['desk-8-1-4'],
-    orig = rot.rotation.y
-  const slide = picks['desk-8-1-0'],
-    sx = slide.position.x,
+  const sx = slide.position.x,
     sz = slide.position.z,
     sy = slide.rotation.y
-  const body = e.physics.chairs.get('desk-8-1-0')!
+  const body = e.physics.chairs.get(slidingSeat)!
   const restore = () => {
     body.l = sx - 0.32
     body.r = sx + 0.32
     body.t = sz - 0.32
     body.b = sz + 0.32
   }
-  const gone = ['desk-9--1-0', 'desk-10--1-0']
-  const toggle = (v: boolean) => {
-    gone.forEach((id) => {
-      picks[id].visible = v
-      e.physics.chairs.get(id)!.active = v
-    })
-  }
-  e.track(...Object.values(picks))
-  e.add(
-    [
-      'backwards',
-      'Đầu dãy bên phải',
-      'Khó',
-      'Ghế màu xanh nhạt ở đầu dãy D 09 quay lưng về bàn.',
-      [308, 175.5, 320.5, 159, 0.8],
-    ],
-    () => {
-      rot.rotation.y = orig + Math.PI
-      rot.sync()
-    },
-    () => {
-      rot.rotation.y = orig
-      rot.sync()
-    },
-  )
+  e.track(slide)
   e.add(
     [
       'restless',
@@ -139,28 +104,6 @@ function seatsAndEvents(s: Studio, e: Events) {
       body.t = slide.position.z - 0.32
       body.b = slide.position.z + 0.32
     },
-  )
-  e.add(
-    [
-      'empty-row',
-      'Hành lang trên',
-      'Vừa',
-      'Hai ghế đầu dãy kế tiếp ở mép hành lang biến mất.',
-      [317, 81, 341, 99, 0.63],
-    ],
-    () => toggle(false),
-    () => toggle(true),
-  )
-  e.swap(
-    [
-      'quorum',
-      'Phòng Mộc',
-      'Vừa',
-      'Ba ghế sát kính phòng họp đầu tiên biến mất.',
-      [476, 81, 476, 60, 0.77],
-    ],
-    ['meet-0-1-1', 'meet-0-1-2', 'meet-0-1-3'].map((k) => picks[k]),
-    [],
   )
 }
 

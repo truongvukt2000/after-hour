@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { Attention } from '../src/world/attention'
 import { patrolSample } from '../src/world/patrol'
-import { nightSeats, seats, spareSeat, X } from '../src/world/plan'
+import { occupiedSeats, seats, X } from '../src/world/plan'
 
 test('Only an armed character reacts, freezes the work pose once and keeps following', () => {
   const attention = new Attention(new T.Vector3(1, 0, 1), Math.PI / 2, 1.3, 3)
@@ -70,8 +70,9 @@ test('The white shirt follows a loop between the glass and chairs with planted s
   assert.ok(Math.abs(min - X(550)) < 1e-5 && Math.abs(max - X(571.8)) < 1e-5)
   assert.ok(planted > 500 && highest > 0.045)
 })
-test('Each shift worker and alternate destination has a unique real chair', () => {
-  const all = [...nightSeats, spareSeat, 'meet-0-1-1', 'meet-0--1-3']
+test('D08 and D12 each have one correctly positioned occupied chair', () => {
+  const all = occupiedSeats.map((chair) => chair.key)
+  assert.deepEqual(all, ['desk-7--1-4', 'desk-11-1-0'])
   assert.equal(all.length, new Set(all).size)
   const used = all.map((key) => seats.filter((s) => s.key === key))
   assert.ok(used.every((arr) => arr.length === 1))
