@@ -1,9 +1,33 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Run } from '../src/game/run'
+import { editorDocument } from '../src/world/displays'
 import { Gates } from '../src/game/gates'
 import { AnomalyEngine, STAGES, type Anomaly } from '../src/game/engine'
 import { entrance, pt } from '../src/world/plan'
+
+test('D 09 opens board.ts without changing the project tree, code length or blank rows', () => {
+  const office = editorDocument('office.ts')
+  const board = editorDocument('board.ts')
+  for (const doc of [office, board]) {
+    assert.equal(doc.tree.length, 11)
+    assert.equal(doc.tree[doc.selected].trim(), '◆  ' + doc.active)
+    assert.equal(doc.code.length, 17)
+    assert.deepEqual(
+      doc.code.flatMap((line, i) => (line === '' ? [i + 14] : [])),
+      [16, 19],
+    )
+    assert.ok(doc.code[8].includes('const status'))
+  }
+  assert.deepEqual(
+    office.tree.map((f) => f.replace('◆', '◇')),
+    board.tree.map((f) => f.replace('◆', '◇')),
+  )
+  assert.equal(board.selected, office.selected + 2)
+  assert.equal(office.code[6], 'export function renderOffice(rooms) {')
+  assert.equal(board.code[6], 'export function renderBoard(tasks) {')
+  assert.ok(board.code.every((line) => !line.includes('room')))
+})
 
 test('Normal, free tutorial. A repeats. B starts play without score.', () => {
   const r = new Run()

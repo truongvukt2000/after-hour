@@ -195,6 +195,21 @@
     "residual": 0
   },
   {
+    "id": "wrong-file",
+    "zone": "Màn hình trên tay đỡ ở D 09",
+    "difficulty": "Rất khó",
+    "description": "Tệp đang mở đổi từ office.ts sang board.ts ở cả tab và danh sách bên trái. Mã vẫn có 17 dòng, từ 14 đến 30.",
+    "view": [
+      304,
+      148.8,
+      310.2,
+      145,
+      1.53
+    ],
+    "changed": 986,
+    "residual": 0
+  },
+  {
     "id": "screens-crossed",
     "zone": "Lối giữa D 08 và D 09",
     "difficulty": "Khó",

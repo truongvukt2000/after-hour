@@ -1,6 +1,6 @@
 # AFTER HOURS — Văn phòng vô tận
 
-Game quan sát kinh dị tâm lý góc nhìn thứ nhất cho một người chơi. Bản 1.4.0, tiếng Việt. Văn phòng ở tầng **02** có **5 nhân viên** và **36 hiện tượng**, gồm 12 dễ, 10 vừa, 8 khó và 6 rất khó.
+Game quan sát kinh dị tâm lý góc nhìn thứ nhất cho một người chơi. Bản 1.4.1, tiếng Việt. Văn phòng ở tầng **02** có **5 nhân viên** và **37 hiện tượng**, gồm 12 dễ, 10 vừa, 8 khó và 7 rất khó.
 
 ## Chơi ngay
 
@@ -27,7 +27,7 @@ Lượt ghi nhớ luôn bình thường và không tính vào bảng. Trên màn
 | 7 | 6 | 100% khó |
 | 8 | 7 | 100% rất khó |
 
-Ở lượt 8, nếu có bất thường thì trò chơi chọn một trong 6 hiện tượng rất khó và bạn phải quay về A. Nếu mọi thứ vẫn bình thường, đi qua B để thắng. Tỷ lệ 55% được xét riêng từng lượt, nên vẫn có thể gặp nhiều lượt bình thường liên tiếp.
+Ở lượt 8, nếu có bất thường thì trò chơi chọn một trong 7 hiện tượng rất khó và bạn phải quay về A. Nếu mọi thứ vẫn bình thường, đi qua B để thắng. Tỷ lệ 55% được xét riêng từng lượt, nên vẫn có thể gặp nhiều lượt bình thường liên tiếp.
 
 Cổng A chỉ kích hoạt sau khi đi về phía trước hơn 1,76 m từ điểm xuất phát, qua biển tầng 02, rồi quay lại. Xoay người hoặc tì vào cửa không ghi thêm điểm. Cổng có chốt khóa trong suốt chuyển cảnh.
 
@@ -150,12 +150,12 @@ node tools/bench.mjs 1440 900 high medium low
 node tools/review.mjs
 ```
 
-Bảng ảnh xuất ở `test-results/doi-chieu.html`. Bản trong kho Git là `docs/doi-chieu.html`. Mở tệp bằng trình duyệt, lọc theo độ khó rồi nhấn vào ảnh để so sánh trạng thái bình thường với bất thường. Tệp đối chiếu trong bản bàn giao là **Doi-chieu-36-hien-tuong.html** và có tiết lộ đáp án. Lưu lại trước khi chạy lần kiểm thử Playwright tiếp theo vì thư mục kết quả sẽ được tạo lại. Script đo hiệu năng yêu cầu Edge trên máy.
+Bảng ảnh xuất ở `test-results/doi-chieu.html`. Bản trong kho Git là `docs/doi-chieu.html`. Mở tệp bằng trình duyệt, lọc theo độ khó rồi nhấn vào ảnh để so sánh trạng thái bình thường với bất thường. Tệp đối chiếu trong bản bàn giao là **Doi-chieu-37-hien-tuong.html** và có tiết lộ đáp án. Lưu lại trước khi chạy lần kiểm thử Playwright tiếp theo vì thư mục kết quả sẽ được tạo lại. Script đo hiệu năng yêu cầu Edge trên máy.
 
 | Hạng mục đã kiểm tra | Kết quả |
 | --- | --- |
 | TypeScript và build Vite | Đạt. Một tệp HTML khoảng 10,4 MB |
-| Unit test | 24/24. Kiểm tra giới hạn độ khó, chọn ngẫu nhiên, chuyển động, va chạm, trạng thái cổng, chuỗi thắng và lưu kỷ lục. |
+| Unit test | 25/25. Kiểm tra giới hạn độ khó, chọn ngẫu nhiên, chuyển động, va chạm, trạng thái cổng, chuỗi thắng và lưu kỷ lục. |
 | Kiểm thử trình duyệt | Edge 159 với GPU Intel Iris Xe và Chromium 161 dùng SwiftShader đều đạt 8/8 nhóm Playwright. Không ghi nhận lỗi console hoặc ngoại lệ trang trong các ca này. |
 | Nhân viên và camera | Có đúng 5 người với 5 khuôn mặt khác nhau. Kiểm tra 5 hành vi, 3 cặp đổi chỗ, 2 thay đổi phụ kiện, khôi phục ghế và tuần tra. Camera đi bộ ổn định và chỉ nhún khi chạy. |
 | Độ khó | 15.000 lần chọn ở mỗi lượt trong kiểm thử logic. Trên trình duyệt, kiểm tra 500 chuỗi đủ 8 lượt khi ép bất thường và 2.000 lần chọn ở lượt 8 với tỷ lệ mặc định. Chỉ ghi nhận bất thường rất khó hoặc lượt bình thường ở lượt cuối. |
@@ -163,7 +163,7 @@ Bảng ảnh xuất ở `test-results/doi-chieu.html`. Bản trong kho Git là `
 | A khi có / không có bất thường | Tăng 1 / về 0 |
 | B khi có / không có bất thường | Về 0 / tăng 1 |
 | Thắng | Tám quyết định đúng liên tiếp, cổng mở, hiện cảnh bình minh và có thể chơi lại |
-| Kiểm tra hình ảnh | 36/36 cặp ảnh có thay đổi. Edge ghi nhận 130–329.382 pixel thay đổi. Khi khôi phục, Edge và Chromium còn 0 pixel khác theo ngưỡng kiểm thử. |
+| Kiểm tra hình ảnh | 37/37 cặp ảnh có thay đổi. Edge ghi nhận 130–329.382 pixel thay đổi. Khi khôi phục, Edge và Chromium còn 0 pixel khác theo ngưỡng kiểm thử. |
 | Mobile mô phỏng | 844 × 390 và 390 × 844, cần trái, vuốt phải đồng thời, chạy, tạm dừng, khởi động lại, trở về menu và hướng dẫn |
 | Ngoại tuyến | Mở bằng file URL với các yêu cầu HTTP/HTTPS bị chặn. Đã kiểm tra thiết lập sau tải lại, tắt âm, khóa chuột, tạm dừng và chơi lại |
 | Hiệu năng | Edge 159 headless, Intel Iris Xe, viewport 1440 × 900. 5 điểm xoay camera × 3 mức chất lượng, mỗi điểm 1,8 giây. Mẫu đạt xấp xỉ 60 FPS, phân vị 95 của thời gian khung 16,8–16,9 ms. |
@@ -174,7 +174,7 @@ Giới hạn kiểm chứng gồm chưa thử trên điện thoại vật lý, S
 
 ## Danh sách hiện tượng
 
-Phần này tiết lộ đáp án. Số thứ tự của các mục cũ được giữ để tiện đối chiếu. Bản 1.4 khôi phục mục 10 và 25, đồng thời bổ sung 10 mục từ 33 đến 42. Các mục 06–08 là ba cặp đổi chỗ giữa năm nhân viên.
+Phần này tiết lộ đáp án. Số thứ tự của các mục cũ được giữ để tiện đối chiếu. Bản 1.4 khôi phục mục 10 và 25, đồng thời bổ sung 10 mục từ 33 đến 42. Các mục 06–08 là ba cặp đổi chỗ giữa năm nhân viên. Bản 1.4.1 thêm mục 43, chỉ xuất hiện khi có bất thường rất khó ở lượt 8.
 
 | Số | ID | Khu vực | Độ khó | Hiện tượng |
 | --- | --- | --- | --- | --- |
@@ -214,3 +214,6 @@ Phần này tiết lộ đáp án. Số thứ tự của các mục cũ được
 | 40 | `low-handle` | Dãy tủ cạnh góc xanh | Rất khó | Tay nắm thứ ba từ trái sang trên dãy bốn cánh tủ nằm ở phần dưới cánh tủ thay vì sát mép trên. |
 | 41 | `clip-down` | Kính phòng Vân | Rất khó | Người áo trắng vẫn đi lại nhưng cầm ngược bảng hồ sơ. Kẹp giấy nằm ở mép dưới. |
 | 42 | `extra-reader` | Cổng B | Rất khó | Một đầu đọc thẻ thứ hai xuất hiện phía trên đầu đọc bên phải cổng B. |
+| 43 | `wrong-file` | Màn hình trên tay đỡ ở D 09 | Rất khó | Tệp đang mở đổi từ office.ts sang board.ts ở cả tab và danh sách bên trái. Mã vẫn có 17 dòng, từ 14 đến 30. |
+
+**Cách nhận biết mục 43.** Đi trong lối giữa D 08 và D 09, nhìn màn hình trên tay đỡ bên phải. Ở lượt ghi nhớ, thanh chọn màu xanh nằm trên `office.ts`, ngay dưới `timeline.ts`. Khi có bất thường, thanh chọn dịch xuống hai hàng tới `board.ts`, ngay dưới `colors.ts`. Tên tab thay đổi và dòng 20 chuyển từ `renderOffice(rooms)` sang `renderBoard(tasks)`. Hai dòng 16 và 19 vẫn trống, dòng 22 vẫn được tô sáng. Màn hình D 08 giữ nguyên.

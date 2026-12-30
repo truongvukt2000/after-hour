@@ -565,6 +565,7 @@ test('All real effects change pixels from the route, and every reset restores th
     'low-handle',
     'clip-down',
     'extra-reader',
+    'wrong-file',
   ]
   expect(effects.map((a) => a.id).sort()).toEqual(wanted.sort())
   expect(effects.find((a) => a.id === 'floor-zero')?.description).toContain(
@@ -607,7 +608,17 @@ test('All real effects change pixels from the route, and every reset restores th
       .filter((a) => a.difficulty === 'Rất khó')
       .map((a) => a.id)
       .sort(),
-  ).toEqual(['paper-moon', 'desk-swap', 'dial-swap', 'low-handle', 'clip-down', 'extra-reader'].sort())
+  ).toEqual(
+    [
+      'paper-moon',
+      'desk-swap',
+      'dial-swap',
+      'low-handle',
+      'clip-down',
+      'extra-reader',
+      'wrong-file',
+    ].sort(),
+  )
   const out = []
   if (process.env.EVIDENCE) mkdirSync('test-results/evidence', { recursive: true })
   for (const a of effects) {

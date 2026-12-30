@@ -39,6 +39,7 @@ const texts = {
   'low-handle': 'Cánh tủ thứ ba',
   'clip-down': 'Tờ giấy ngược',
   'extra-reader': 'Thêm một đầu đọc thẻ',
+  'wrong-file': 'Mở nhầm tệp ở D 09',
 }
 const order = Object.keys(texts)
 const shots = JSON.parse(readFileSync(resolve(folder, 'checks.json'), 'utf8')).sort(

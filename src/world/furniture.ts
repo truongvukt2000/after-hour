@@ -404,10 +404,24 @@ export function furniture(s: Studio, e: Events) {
       .box(0, 1.448, -0.037, 0.104, 0.09, 0.059, 0x222b31)
       .rod([0.112, 0.767, 0.011], [0.112, 1.376, 0.011], 0.037, 0x323d45)
       .rod([0.112, 1.376, 0.011], [0, 1.448, -0.045], 0.034, 0x384550)
-    const panel = (content: WorkContent) =>
+    const panel = (content: WorkContent | 'board') =>
       s.actor(X(x), 0, Z(z), yaw).card(0, 1.53, 0.022, 0.561, 0.316, workScreen(s, content))
-    panels.push(panel(plate))
+    const normal = panel(plate)
+    panels.push(normal)
     switched.push(panel(idx ? 'editor' : 'layout'))
+    if (idx === 0) {
+      e.swap(
+        [
+          'wrong-file',
+          'Màn hình trên tay đỡ ở D 09',
+          'Rất khó',
+          'Tệp đang mở đổi từ office.ts sang board.ts ở cả tab và danh sách bên trái. Mã vẫn có 17 dòng, từ 14 đến 30.',
+          [304, 148.8, 310.2, 145, 1.53],
+        ],
+        [normal],
+        [panel('board')],
+      )
+    }
     s.bake.light(X(x), Z(z), 1.53, 0.351, [0.21, 0.523, 0.82])
   }
   e.swap(

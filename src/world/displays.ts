@@ -3,7 +3,50 @@ import { FLOOR_NUMBER, X, Z, M, occupiedSeats } from './plan'
 import { randomStream } from '../game/engine'
 
 export type WorkContent = 'editor' | 'metrics' | 'sheets' | 'layout'
-export function workScreen(s: Studio, mode: WorkContent) {
+
+export function editorDocument(active: 'office.ts' | 'board.ts') {
+  const board = active === 'board.ts'
+  const files = ['timeline.ts', 'office.ts', 'colors.ts', 'board.ts']
+  const tree = [
+    '▾  nightshift',
+    '   ▾  app',
+    ...files.map((file) => '      ' + (file === active ? '◆' : '◇') + '  ' + file),
+    '   ▸  assets',
+    '   ▸  ui',
+    '   ▸  reports',
+    '   ◆  index.html',
+    '   ◆  notes.md',
+  ]
+  const selected = 2 + files.indexOf(active)
+  // Share one line template, including the two blank rows and line 22.
+  const item = board ? 'task' : 'room'
+  const render = board ? 'renderBoard' : 'renderOffice'
+  const code = [
+    "import { schedule } from './timeline'",
+    "import { palette } from './colors'",
+    '',
+    'const shifts = schedule.active',
+    'const today = new Date()',
+    '',
+    `export function ${render}(${item}s) {`,
+    `  return ${item}s.map((${item}, index) => {`,
+    `    const status = shifts.get(${item}.id)`,
+    '    return {',
+    '      id: index + 1,',
+    `      title: ${item}.name,`,
+    '      color: palette[status],',
+    '      date: today.toLocaleDateString(),',
+    '    }',
+    '  })',
+    '}',
+  ]
+  return { active, tree, selected, render, code }
+}
+
+// Only the D 09 arm monitor can request the alternate editor texture.
+// Its own cache key keeps all other code displays on office.ts.
+export function workScreen(s: Studio, mode: WorkContent | 'board') {
+  const board = mode === 'board'
   return s.label(
     'work/' + mode,
     960,
@@ -51,52 +94,21 @@ export function workScreen(s: Studio, mode: WorkContent) {
           metrics: 'North Studio    /    Hoạt động',
           sheets: 'Kế hoạch công việc   •   Tháng 12',
           layout: `Mặt bằng văn phòng   /   Tầng ${FLOOR_NUMBER}`,
-        }[mode],
+        }[board ? 'editor' : mode],
         365,
         16,
         14,
       )
-      if (mode === 'editor') {
+      if (mode === 'editor' || board) {
         box(0, 32, 191, 484, '#142235')
         box(191, 32, 769, 36, '#182736')
         type('PROJECT', 21, 54, 14, '#e7eff9', true)
-        const files = [
-          '▾  nightshift',
-          '   ▾  app',
-          '      ◇  timeline.ts',
-          '      ◆  office.ts',
-          '      ◇  colors.ts',
-          '      ◇  board.ts',
-          '   ▸  assets',
-          '   ▸  ui',
-          '   ▸  reports',
-          '   ◆  index.html',
-          '   ◆  notes.md',
-        ]
-        box(0, 124, 190, 22, '#29455d')
-        files.forEach((f, i) => type(f, 13, 75 + 20 * i, 14, i === 3 ? aqua : '#99b3ca', true))
+        const { active, tree, selected, render, code } = editorDocument(board ? 'board.ts' : 'office.ts')
+        box(0, 75 + 20 * selected - 11, 190, 22, '#29455d')
+        tree.forEach((f, i) => type(f, 13, 75 + 20 * i, 14, i === selected ? aqua : '#99b3ca', true))
         box(191, 32, 152, 2, aqua)
-        type('TS    office.ts   ×', 211, 49, 14, aqua, true)
+        type(`TS    ${active}   ×`, 211, 49, 14, aqua, true)
         type('TS    colors.ts', 357, 49, 14, '#97adbb', true)
-        const code = [
-          "import { schedule } from './timeline'",
-          "import { palette } from './colors'",
-          '',
-          'const shifts = schedule.active',
-          'const today = new Date()',
-          '',
-          'export function renderOffice(rooms) {',
-          '  return rooms.map((room, index) => {',
-          '    const status = shifts.get(room.id)',
-          '    return {',
-          '      id: index + 1,',
-          '      title: room.name,',
-          '      color: palette[status],',
-          '      date: today.toLocaleDateString(),',
-          '    }',
-          '  })',
-          '}',
-        ]
         box(191, 68 + 8 * 19, 705, 20, '#1c3149')
         code.forEach((line, j) => {
           type(String(14 + j), 211, 79 + j * 19, 15, '#58728d', true)
@@ -108,7 +120,7 @@ export function workScreen(s: Studio, mode: WorkContent) {
                 ? gold
                 : /^[{}().,:=]$/.test(frag)
                   ? '#9cb0c7'
-                  : /^(map|get|renderOffice|Date|schedule)$/.test(frag)
+                  : frag === render || /^(map|get|Date|schedule)$/.test(frag)
                     ? aqua
                     : blue
             type(frag, x, 79 + j * 19, 16, col, true)
