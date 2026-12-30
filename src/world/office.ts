@@ -14,7 +14,7 @@ export function createOffice() {
     physics = new Collision(),
     events = new Events(s, physics)
   architecture(s, events)
-  const doors = { A: exitDoor(s, 'A'), B: exitDoor(s, 'B') }
+  const doors = { A: exitDoor(s, 'A', events), B: exitDoor(s, 'B', events) }
   fixtures(s, events)
   furniture(s, events)
   const clock = props(s, events)

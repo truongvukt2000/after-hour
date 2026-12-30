@@ -1,3 +1,4 @@
+import { STAGES, DEFAULT_CHANCE } from '../game/engine'
 import { type Game } from '../game/game'
 import { viewpoint } from '../world/events'
 import { makeGreybox } from '../world/greybox'
@@ -26,8 +27,8 @@ export function debugTools(game: Game) {
  <button id="dev-toggle">F2 · DEV</button>
  <aside id="dev" hidden>
   <strong>AFTER HOURS / DEBUG</strong>
-  <select id="event-id" aria-label="Hiện tượng"><option value="random">Ngẫu nhiên</option><option value="">Bình thường</option>${game.engine.items.map((a) => '<option value="' + a.id + '">' + a.id + ' · ' + a.zone + '</option>').join('')}</select>
-  Seed <input id="seed" type="number" value="818"> Tỷ lệ % <input id="chance" type="number" value="55" min="0" max="100"><br>
+  <select id="event-id" aria-label="Hiện tượng"><option value="random">Ngẫu nhiên</option><option value="">Bình thường</option>${game.engine.items.map((a) => '<option value="' + a.id + '">' + a.difficulty + ' · ' + a.id + ' · ' + a.zone + '</option>').join('')}</select>
+  Seed <input id="seed" type="number" value="818"> Tỷ lệ % <input id="chance" type="number" value="${Math.round(DEFAULT_CHANCE * 100)}" min="0" max="100"><br>
   Chuỗi <input id="level" type="number" min="0" max="7" value="0"> <label><input type="checkbox" id="box-mode"> Khối xám</label><br>
   <button id="use">Áp dụng</button> <button id="jump">Góc quan sát</button> <button id="resumeDev">Đóng</button>
   <pre id="sample"></pre>
@@ -97,7 +98,15 @@ export function debugTools(game: Game) {
     const x = 296.5 + pos.x / M,
       z = 81 + pos.z / M
     $('sample').textContent = [
-      game.run.phase + ' · lượt ' + game.run.round + ' · ' + game.run.progress + '/8',
+      game.run.phase + ' · lần chơi ' + game.run.round + ' · ' + game.run.progress + '/8',
+      game.run.phase === 'round'
+        ? 'Lượt ' +
+          (game.run.progress + 1) +
+          ' · ' +
+          Object.entries(STAGES[game.run.progress])
+            .map(([d, p]) => d + ' ' + Math.round(p * 100) + '%')
+            .join(' / ')
+        : '—',
       'Cổng A ' + (game.gates.armed ? 'sẵn sàng' : 'khóa') + ' · ' + (game.transition ?? '—'),
       'Hiện tượng ' + (a?.id ?? '—') + ' · ' + game.engine.elapsed.toFixed(2) + ' s',
       'x ' + x.toFixed(1) + '   z ' + z.toFixed(1) + '   yaw ' + game.player.yaw.toFixed(2),

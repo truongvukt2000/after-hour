@@ -1,6 +1,23 @@
-export type Difficulty = 'Dễ' | 'Vừa' | 'Khó'
-/** Number of scored rounds after the unscored memory walk. */
-export const EASY_ROUNDS = 4
+import { GOAL } from './run'
+
+export type Difficulty = 'Dễ' | 'Vừa' | 'Khó' | 'Rất khó'
+export const EASY_ROUNDS = 2
+export const DEFAULT_CHANCE = 0.55
+// The streak determines the next challenge. The attempt counter is only
+// used by per-event conditions. Each tier is drawn before picking an ID,
+// so adding a new event cannot change the intended medium/hard split.
+type Stage = Partial<Record<Difficulty, number>>
+export const STAGES: readonly Stage[] = [
+  { Dễ: 1 },
+  { Dễ: 1 },
+  { Vừa: 1 },
+  { Vừa: 1 },
+  { Vừa: 0.7, Khó: 0.3 },
+  { Vừa: 0.4, Khó: 0.6 },
+  { Khó: 1 },
+  { 'Rất khó': 1 },
+]
+
 export interface Context {
   progress: number
   round: number
@@ -32,7 +49,7 @@ export class AnomalyEngine {
   constructor(
     readonly items: Anomaly[],
     seed: number,
-    public chance = 0.55,
+    public chance = DEFAULT_CHANCE,
   ) {
     if (new Set(items.map((a) => a.id)).size !== items.length) throw Error('Duplicate anomaly id')
     this.rng = randomStream(seed)
@@ -60,12 +77,30 @@ export class AnomalyEngine {
   }
   next(state: Context) {
     this.clear()
-    if (state.round < 1 || this.rng() >= this.chance) return null
-    const pool = this.items.filter(
-      (a) =>
-        a.id !== this.last && (state.round > EASY_ROUNDS || a.difficulty === 'Dễ') && a.condition(state),
-    )
-    return this.activate(pool[Math.floor(this.rng() * pool.length)]?.id ?? null)
+    if (state.round < 1 || state.progress < 0 || state.progress >= GOAL) return null
+    const stage = STAGES[state.progress]
+    if (!stage || this.rng() >= this.chance) return null
+
+    const groups = (Object.keys(stage) as Difficulty[])
+      .map((difficulty) => ({
+        weight: stage[difficulty]!,
+        choices: this.items.filter(
+          (a) => a.difficulty === difficulty && a.id !== this.last && a.condition(state),
+        ),
+      }))
+      .filter((group) => group.choices.length > 0)
+    if (!groups.length) return null
+    let selected = groups[0]
+    if (groups.length > 1) {
+      let roll = this.rng() * groups.reduce((sum, g) => sum + g.weight, 0)
+      for (const group of groups) {
+        selected = group
+        roll -= group.weight
+        if (roll < 0) break
+      }
+    }
+    const choices = selected.choices
+    return this.activate(choices[Math.floor(this.rng() * choices.length)].id)
   }
   update(dt: number) {
     this.elapsed += dt

@@ -1,6 +1,6 @@
 # AFTER HOURS — Văn phòng vô tận
 
-Game quan sát kinh dị tâm lý góc nhìn thứ nhất cho một người chơi. Bản 1.3.0, tiếng Việt. Văn phòng ở tầng **02** có **5 nhân viên** và **24 hiện tượng**, gồm 12 dễ, 10 vừa và 2 khó.
+Game quan sát kinh dị tâm lý góc nhìn thứ nhất cho một người chơi. Bản 1.4.0, tiếng Việt. Văn phòng ở tầng **02** có **5 nhân viên** và **36 hiện tượng**, gồm 12 dễ, 10 vừa, 8 khó và 6 rất khó.
 
 ## Chơi ngay
 
@@ -11,8 +11,23 @@ Mở **AFTER-HOURS.html** trong Edge hoặc Chrome có WebGL 2. Trong gói mã n
 1. Bấm **Bắt đầu** hoặc Enter. Lượt đầu là văn phòng bình thường. Ghi nhớ đồ đạc, màn hình, vị trí và hành vi của các nhân viên. Đi hết tuyến đến B, lượt này không tính điểm. Nếu quay về A, lượt ghi nhớ sẽ lặp lại.
 2. Rời sảnh A, đi chếch trái ở cuối lối ra để vào khoảng trống giữa D 08 và D 09. Đi hết lối giữa, rẽ phải theo biển B, qua các phòng họp và góc cây xanh.
 3. Sau lượt ghi nhớ, **thấy bất thường thì quay về A**. **Bình thường thì đi qua B**. Đi sát cửa để chọn. Có thể quay lại ngay khi nhận ra bất thường.
-4. Trong **4 lượt tính điểm đầu**, văn phòng có thể bình thường hoặc có **một hiện tượng dễ**. Từ lượt thứ 5, bất kỳ mức độ nào cũng có thể xuất hiện. Xác suất có hiện tượng mỗi lượt là 55%.
-5. Đúng **8 lượt liên tiếp** để mở cửa thoát thật. Chọn sai đưa chuỗi về 0, số lượt đã chơi vẫn được tính. Bấm **Chơi lại** để bắt đầu từ lượt ghi nhớ và có lại 4 lượt đầu dễ. Kỷ lục được giữ lại.
+4. Mỗi lượt tính điểm có **55% khả năng xuất hiện đúng một bất thường** và **45% khả năng bình thường**, kể cả lượt 8. Độ khó tăng theo số lần chọn đúng liên tiếp.
+5. Đúng **8 lượt liên tiếp** để mở cửa thoát thật. Chọn sai sẽ đưa chuỗi về 0 và lượt tính điểm kế tiếp về mức dễ. Bấm **Chơi lại** để bắt đầu từ lượt ghi nhớ. Kỷ lục được giữ lại.
+
+### Độ khó theo chuỗi
+
+Lượt ghi nhớ luôn bình thường và không tính vào bảng. Trên màn hình, số bên trái là số lần đã chọn đúng liên tiếp. Ví dụ, **07 / 08** nghĩa là bạn đang ở lượt 8. Tỷ lệ ở cột cuối chỉ áp dụng khi lượt đó có bất thường.
+
+| Lượt tính điểm | Chuỗi trước khi chọn | Độ khó nếu có bất thường |
+| --- | --- | --- |
+| 1–2 | 0–1 | 100% dễ |
+| 3–4 | 2–3 | 100% vừa |
+| 5 | 4 | 70% vừa, 30% khó |
+| 6 | 5 | 40% vừa, 60% khó |
+| 7 | 6 | 100% khó |
+| 8 | 7 | 100% rất khó |
+
+Ở lượt 8, nếu có bất thường thì trò chơi chọn một trong 6 hiện tượng rất khó và bạn phải quay về A. Nếu mọi thứ vẫn bình thường, đi qua B để thắng. Tỷ lệ 55% được xét riêng từng lượt, nên vẫn có thể gặp nhiều lượt bình thường liên tiếp.
 
 Cổng A chỉ kích hoạt sau khi đi về phía trước hơn 1,76 m từ điểm xuất phát, qua biển tầng 02, rồi quay lại. Xoay người hoặc tì vào cửa không ghi thêm điểm. Cổng có chốt khóa trong suốt chuyển cảnh.
 
@@ -94,7 +109,7 @@ Lệnh `npm run build` kiểm tra TypeScript rồi gói toàn bộ mã, ảnh, �
 Dùng bản ngoại tuyến hoặc máy chủ phát triển. Thêm `?debug=1` vào cuối địa chỉ để mở bảng kiểm thử. Nếu mở tệp bằng cách nhấp đúp, thêm `#debug` rồi tải lại. Bấm F2 hoặc nút DEV để mở và đóng bảng. Chế độ này không ghi kỷ lục. Bản GitHub Pages đã loại bỏ bảng này.
 
 - Chọn **Bình thường**, **Ngẫu nhiên** hoặc một ID. Đặt seed số nguyên, tỷ lệ phần trăm và chuỗi từ 0 đến 7.
-- **Áp dụng** bắt đầu lượt thử tại sảnh. **Góc quan sát** đặt camera trên tuyến để nhìn thẳng vào hiện tượng. Chọn trực tiếp ID để thử cả mức vừa và khó ngay trong lượt đầu. Dùng `seat-swap`, `guide-swap` hoặc `patrol-swap` để kiểm tra ba lần đổi chỗ. Bấm F2 để thử tiếp.
+- **Áp dụng** bắt đầu lượt thử tại sảnh. **Góc quan sát** đặt camera trên tuyến để nhìn thẳng vào hiện tượng. Chọn trực tiếp ID để xem một hiện tượng ở bất kỳ độ khó nào. Để thử lượt cuối theo luật chơi, chọn **Ngẫu nhiên**, đặt chuỗi **7** và tỷ lệ **55**. Đổi seed để thử tình huống khác. Dùng `seat-swap`, `guide-swap` hoặc `patrol-swap` để kiểm tra ba lần đổi chỗ. Bấm F2 để thử tiếp.
 - **Khối xám** hiển thị hình khối kiểm tra bố cục, ghế và cổng. Bỏ chọn rồi Áp dụng để quay về cảnh đầy đủ.
 - Bảng cho biết trạng thái lượt, khóa cổng A, thời gian, tọa độ, hướng, số tam giác và lệnh vẽ. Đường màu xanh là tuyến đi, chấm trắng là người chơi. Xóa tham số debug và tải lại để về chế độ thông thường.
 
@@ -113,9 +128,9 @@ Các chi tiết lặp dùng InstancedMesh, chia theo vùng để loại bỏ ph�
 
 ### Mở rộng hiện tượng
 
-`src/game/engine.ts` quản lý seed, xác suất và vòng đời. Tỷ lệ có hiện tượng mặc định 55%, còn lại là bình thường. Lượt ghi nhớ bỏ qua bộ chọn. Bộ chọn lọc mức dễ ở lượt 1–4 theo số lượt tính điểm, kể cả lượt bình thường và lượt chọn sai. Mỗi lượt chơi chỉ chọn tối đa một ID, loại trừ ID bất thường gần nhất. Không đổi ID khi nhìn quanh. Hàm clear gọi reset trước khi áp dụng ID mới.
+`src/game/engine.ts` quản lý seed, xác suất và vòng đời. Tỷ lệ có hiện tượng mặc định 55%, còn lại là bình thường. Lượt ghi nhớ bỏ qua bộ chọn. Bộ chọn xét khả năng xuất hiện, chọn mức theo bảng `STAGES` dựa trên `progress` rồi mới chọn ID. Việc thêm bẫy vào một mức không làm thay đổi tỷ lệ giữa mức vừa và khó ở lượt 5 và 6. Mỗi lượt chơi chỉ chọn tối đa một ID, loại trừ ID bất thường gần nhất. Không đổi ID khi nhìn quanh. Hàm clear gọi reset trước khi áp dụng ID mới.
 
-Trong mô-đun dựng khu vực, đăng ký qua `Events.add` hoặc `Events.swap`. Mỗi mục có ID duy nhất, khu vực, mức khó, mô tả, góc kiểm tra, điều kiện, apply, reset và tùy chọn tick. Góc kiểm tra dùng tọa độ ảnh của camera và mục tiêu, cộng chiều cao mục tiêu tính bằng mét. Hoàn nguyên cả vật thể, ánh sáng và va chạm thay đổi. Thêm tên hiển thị vào `tools/report.mjs` để xuất báo cáo.
+Trong mô-đun dựng khu vực, đăng ký qua `Events.add`, `Events.swap` hoặc `Events.transform`. Mỗi mục có ID duy nhất, khu vực, mức khó, mô tả, góc kiểm tra, điều kiện, apply, reset và tùy chọn tick. Góc kiểm tra dùng tọa độ ảnh của camera và mục tiêu, cộng chiều cao mục tiêu tính bằng mét. Hoàn nguyên cả vật thể, ánh sáng và va chạm thay đổi. Thêm tên hiển thị vào `tools/report.mjs` để xuất báo cáo.
 
 ## Kiểm tra và hiệu năng
 
@@ -135,20 +150,20 @@ node tools/bench.mjs 1440 900 high medium low
 node tools/review.mjs
 ```
 
-Bảng ảnh xuất ở `test-results/doi-chieu.html`. Bản trong kho Git là `docs/doi-chieu.html`. Mở tệp bằng trình duyệt để chuyển giữa ảnh thường và ảnh có hiện tượng. Lưu lại trước khi chạy lần kiểm thử Playwright tiếp theo vì thư mục kết quả sẽ được tạo lại. Script đo hiệu năng yêu cầu Edge trên máy.
+Bảng ảnh xuất ở `test-results/doi-chieu.html`. Bản trong kho Git là `docs/doi-chieu.html`. Mở tệp bằng trình duyệt, lọc theo độ khó rồi nhấn vào ảnh để so sánh trạng thái bình thường với bất thường. Tệp đối chiếu trong bản bàn giao là **Doi-chieu-36-hien-tuong.html** và có tiết lộ đáp án. Lưu lại trước khi chạy lần kiểm thử Playwright tiếp theo vì thư mục kết quả sẽ được tạo lại. Script đo hiệu năng yêu cầu Edge trên máy.
 
 | Hạng mục đã kiểm tra | Kết quả |
 | --- | --- |
 | TypeScript và build Vite | Đạt. Một tệp HTML khoảng 10,4 MB |
-| Unit test | 21/21. Kiểm tra giới hạn độ khó, chọn ngẫu nhiên, chuyển động, va chạm, trạng thái cổng, chuỗi thắng và lưu kỷ lục. |
+| Unit test | 24/24. Kiểm tra giới hạn độ khó, chọn ngẫu nhiên, chuyển động, va chạm, trạng thái cổng, chuỗi thắng và lưu kỷ lục. |
 | Kiểm thử trình duyệt | Edge 159 với GPU Intel Iris Xe và Chromium 161 dùng SwiftShader đều đạt 8/8 nhóm Playwright. Không ghi nhận lỗi console hoặc ngoại lệ trang trong các ca này. |
-| Nhân viên và camera | Có đúng 5 người với 5 khuôn mặt khác nhau. Kiểm tra 5 hành vi, 3 cặp đổi chỗ, khôi phục ghế và tuần tra. Camera đi bộ ổn định và chỉ nhún khi chạy. |
-| Độ khó | Kiểm tra với 500 seed và tỷ lệ 100% để ép xuất hiện hiện tượng. Lượt 1–4 chỉ gặp 12 ID dễ, lượt 5 có thể gặp cả 24 ID. Tỷ lệ khi chơi bình thường là 55%. |
+| Nhân viên và camera | Có đúng 5 người với 5 khuôn mặt khác nhau. Kiểm tra 5 hành vi, 3 cặp đổi chỗ, 2 thay đổi phụ kiện, khôi phục ghế và tuần tra. Camera đi bộ ổn định và chỉ nhún khi chạy. |
+| Độ khó | 15.000 lần chọn ở mỗi lượt trong kiểm thử logic. Trên trình duyệt, kiểm tra 500 chuỗi đủ 8 lượt khi ép bất thường và 2.000 lần chọn ở lượt 8 với tỷ lệ mặc định. Chỉ ghi nhận bất thường rất khó hoặc lượt bình thường ở lượt cuối. |
 | Bàn phím và chuột | Đi từ sảnh A qua đúng hai chỗ rẽ tới B, kiểm tra lượt ghi nhớ không tăng điểm và sau đó thực sự quay về A bằng phím |
 | A khi có / không có bất thường | Tăng 1 / về 0 |
 | B khi có / không có bất thường | Về 0 / tăng 1 |
 | Thắng | Tám quyết định đúng liên tiếp, cổng mở, hiện cảnh bình minh và có thể chơi lại |
-| Kiểm tra hình ảnh | 24/24 ảnh có thay đổi. Edge ghi nhận 239–329.382 pixel thay đổi. Khi khôi phục, Edge và Chromium còn 0 pixel khác theo ngưỡng kiểm thử. |
+| Kiểm tra hình ảnh | 36/36 cặp ảnh có thay đổi. Edge ghi nhận 130–329.382 pixel thay đổi. Khi khôi phục, Edge và Chromium còn 0 pixel khác theo ngưỡng kiểm thử. |
 | Mobile mô phỏng | 844 × 390 và 390 × 844, cần trái, vuốt phải đồng thời, chạy, tạm dừng, khởi động lại, trở về menu và hướng dẫn |
 | Ngoại tuyến | Mở bằng file URL với các yêu cầu HTTP/HTTPS bị chặn. Đã kiểm tra thiết lập sau tải lại, tắt âm, khóa chuột, tạm dừng và chơi lại |
 | Hiệu năng | Edge 159 headless, Intel Iris Xe, viewport 1440 × 900. 5 điểm xoay camera × 3 mức chất lượng, mỗi điểm 1,8 giây. Mẫu đạt xấp xỉ 60 FPS, phân vị 95 của thời gian khung 16,8–16,9 ms. |
@@ -159,7 +174,7 @@ Giới hạn kiểm chứng gồm chưa thử trên điện thoại vật lý, S
 
 ## Danh sách hiện tượng
 
-Phần này tiết lộ đáp án. Số thứ tự giữ theo danh sách 32 hiện tượng trước đây để tiện đối chiếu. Các mục 06–08 là ba cặp đổi chỗ mới.
+Phần này tiết lộ đáp án. Số thứ tự của các mục cũ được giữ để tiện đối chiếu. Bản 1.4 khôi phục mục 10 và 25, đồng thời bổ sung 10 mục từ 33 đến 42. Các mục 06–08 là ba cặp đổi chỗ giữa năm nhân viên.
 
 | Số | ID | Khu vực | Độ khó | Hiện tượng |
 | --- | --- | --- | --- | --- |
@@ -168,9 +183,10 @@ Phần này tiết lộ đáp án. Số thứ tự giữ theo danh sách 32 hi�
 | 03 | `stare` | Đầu dãy D 08 | Vừa | Người đang gõ phím đột ngột dừng tay, ngẩng đầu và nhìn theo bạn. |
 | 04 | `point` | Đầu dãy D 08 | Dễ | Người đeo kính ngừng chỉ vào màn hình, đứng thẳng và chỉ tay theo bạn. |
 | 05 | `hush` | Dãy D 12 | Vừa | Người xem báo cáo quay sang bạn và đưa ngón tay lên môi ra hiệu im lặng. |
-| 06 mới | `seat-swap` | Dãy D 08 và D 12 | Khó | Người gõ phím và người xem báo cáo đổi ghế giữa D 08 và D 12. |
-| 07 mới | `guide-swap` | Hai đầu dãy D 08 | Vừa | Người áo đen cầm điện thoại đứng sau ghế lập trình viên. Người đeo kính đứng ở cuối dãy D 08. |
-| 08 mới | `patrol-swap` | Cuối dãy D 08 và phòng Vân | Vừa | Áo trắng đứng ở cuối dãy D 08. Người áo đen cầm điện thoại đi sau kính phòng Vân thay anh ấy. |
+| 06 | `seat-swap` | Dãy D 08 và D 12 | Khó | Người gõ phím và người xem báo cáo đổi ghế giữa D 08 và D 12. |
+| 07 | `guide-swap` | Hai đầu dãy D 08 | Vừa | Người áo đen cầm điện thoại đứng sau ghế lập trình viên. Người đeo kính đứng ở cuối dãy D 08. |
+| 08 | `patrol-swap` | Cuối dãy D 08 và phòng Vân | Vừa | Áo trắng đứng ở cuối dãy D 08. Người áo đen cầm điện thoại đi sau kính phòng Vân thay anh ấy. |
+| 10 | `backwards` | Đầu dãy D 09 | Khó | Ghế xanh nhạt ở đầu dãy D 09 quay lưng về phía bàn. |
 | 11 | `restless` | Cuối lối giữa | Dễ | Một ghế bên phải tự trượt ra sát hành lang rồi lùi vào. |
 | 13 | `wrong-desk` | Đầu dãy bên phải | Khó | Mã bàn D 09 trên mặt trước đổi thành D 99. |
 | 14 | `overtime` | Đầu dãy bên phải | Vừa | Máy ở đầu dãy D 09 tự sáng, hiện màn hình khóa. |
@@ -182,8 +198,19 @@ Phần này tiết lộ đáp án. Số thứ tự giữ theo danh sách 32 hi�
 | 21 | `print-job` | Khu in ấn | Dễ | Máy in trong sảnh tự quét, nhả giấy liên tục, giấy vương trên sàn. |
 | 22 | `pulse` | Hành lang trên | Dễ | Ba đèn phía phòng Mộc đồng loạt tắt rồi sáng theo nhịp chậm. |
 | 23 | `counterclock` | Cột cạnh lối rẽ | Vừa | Kim giây đỏ của đồng hồ ở chỗ rẽ phải chạy ngược rất nhanh. |
+| 25 | `lost-name` | Phòng Mộc | Khó | Biển phòng 01 MỘC đổi thành 00 MẤT. |
 | 27 | `eyes` | Phòng Vân | Dễ | Một đôi mắt mở to trên màn hình phòng Vân. |
 | 28 | `scarlet` | Góc xanh | Dễ | Cây lớn trước vách kính chuyển thành màu đỏ thẫm. |
 | 29 | `roots` | Góc xanh | Vừa | Chậu cây sát mặt kính mọc ngược từ trần. |
 | 30 | `inverted` | Khu phía đông | Vừa | Biển tầng 02 ở khu phía đông bị treo ngược. |
 | 32 | `lockdown` | Cổng B | Dễ | Cụm đèn báo đỏ xuất hiện ngay trước lối B. |
+| 33 | `wrong-way` | Lối giữa D 08 và D 09 | Khó | Mũi tên tròn trên sàn đầu lối giữa quay ngược về sảnh A. |
+| 34 | `screens-crossed` | Lối giữa D 08 và D 09 | Khó | Hai màn hình trên tay đỡ đổi nội dung. Bản vẽ sang D 09, mã nguồn sang D 08. |
+| 35 | `quiet-printer` | Khu in ấn | Khó | Biển trên máy in đổi từ KHU IN ẤN thành KHU IM LẶNG. |
+| 36 | `missing-pass` | Cuối dãy D 08 | Khó | Người áo đen vẫn cầm điện thoại nhưng không còn dây đỏ và thẻ nhân viên. |
+| 37 | `paper-moon` | Sảnh A | Rất khó | Hình tròn sáng trên áp phích đầu tiên bên phải sảnh bị khuyết thành hình trăng lưỡi liềm. |
+| 38 | `desk-swap` | Đầu dãy D 08 | Rất khó | Cốc cà phê và cuốn sổ xanh của lập trình viên đổi vị trí cho nhau. |
+| 39 | `dial-swap` | Đồng hồ cạnh lối rẽ | Rất khó | Số 3 và số 9 đổi chỗ trên mặt đồng hồ. Kim vẫn chạy đúng chiều. |
+| 40 | `low-handle` | Dãy tủ cạnh góc xanh | Rất khó | Tay nắm thứ ba từ trái sang trên dãy bốn cánh tủ nằm ở phần dưới cánh tủ thay vì sát mép trên. |
+| 41 | `clip-down` | Kính phòng Vân | Rất khó | Người áo trắng vẫn đi lại nhưng cầm ngược bảng hồ sơ. Kẹp giấy nằm ở mép dưới. |
+| 42 | `extra-reader` | Cổng B | Rất khó | Một đầu đọc thẻ thứ hai xuất hiện phía trên đầu đọc bên phải cổng B. |

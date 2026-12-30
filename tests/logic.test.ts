@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Run } from '../src/game/run'
 import { Gates } from '../src/game/gates'
-import { AnomalyEngine, type Anomaly } from '../src/game/engine'
+import { AnomalyEngine, STAGES, type Anomaly } from '../src/game/engine'
 import { entrance, pt } from '../src/world/plan'
 
 test('Normal, free tutorial. A repeats. B starts play without score.', () => {
@@ -97,43 +97,79 @@ test('Seed is reproducible, conditions, no consecutive duplicates and reset befo
   assert.equal(state, '')
 })
 
-test('The first four scored rounds only draw easy events, not four anomalies or four correct decisions', () => {
-  const items = (['Dễ', 'Dễ', 'Vừa', 'Khó'] as const).map((difficulty, i): Anomaly => ({
-    id: String(i),
-    zone: '',
-    description: '',
-    difficulty,
-    condition: () => true,
-    apply() {},
-    reset() {},
-  }))
-  const engine = new AnomalyEngine(items, 720, 1)
-  const run = new Run()
-  assert.equal(engine.next({ round: 0, progress: 0 }), null)
-  run.choose('B')
+const items = (
+  ['Dễ', 'Dễ', 'Vừa', 'Vừa', 'Vừa', 'Vừa', 'Vừa', 'Khó', 'Khó', 'Rất khó', 'Rất khó'] as const
+).map((difficulty, i): Anomaly => ({
+  id: String(i),
+  zone: '',
+  description: '',
+  difficulty,
+  condition: () => true,
+  apply() {},
+  reset() {},
+}))
+test('Intro never rolls. First two decisions use easy, third and fourth medium even after empty rounds', () => {
+  const e = new AnomalyEngine(items, 720, 1)
+  const r = new Run()
+  assert.equal(e.next({ round: 0, progress: 0 }), null)
+  r.choose('B')
   for (let i = 1; i <= 4; i++) {
-    engine.chance = i === 2 ? 0 : 1
-    const id = engine.next({ round: run.round + 1, progress: run.progress })
-    run.startRound(id)
+    e.chance = i === 2 ? 0 : 1
+    const id = e.next({ round: r.round + 1, progress: r.progress })
+    r.startRound(id)
     if (i === 2) assert.equal(id, null)
-    else assert.equal(engine.current?.difficulty, 'Dễ')
-    run.choose('B')
+    else assert.equal(e.current?.difficulty, i < 3 ? 'Dễ' : 'Vừa')
+    assert.equal(r.choose(id ? 'A' : 'B'), 'correct')
   }
-  assert.equal(run.round, 4)
-  assert.equal(run.progress, 0)
-  engine.chance = 1
-  const all = new Set<string>()
-  for (let seed = 0; seed < 300; seed++) {
-    engine.reseed(seed)
-    for (let round = 1; round <= 5; round++) {
-      engine.next({ round, progress: round < 5 ? 7 : 0 })
-      if (round < 5) assert.equal(engine.current?.difficulty, 'Dễ')
-      else all.add(engine.current!.difficulty)
-    }
-  }
-  assert.deepEqual([...all].sort(), ['Dễ', 'Khó', 'Vừa'])
-  run.reset()
-  assert.equal(run.round, 0)
-  assert.equal(new AnomalyEngine(items.slice(2), 5, 1).next({ round: 4, progress: 0 }), null)
+  assert.equal(r.progress, 4)
+  assert.equal(e.next({ round: 9, progress: 8 }), null)
   assert.equal(new AnomalyEngine(items, 1).chance, 0.55)
+})
+test('Stage weights are independent of group sizes. The final is 55% expert and 45% normal', () => {
+  const e = new AnomalyEngine(items, 48268)
+  const total = 15000
+  const stages = [['Dễ'], ['Dễ'], ['Vừa'], ['Vừa'], ['Vừa', 'Khó'], ['Vừa', 'Khó'], ['Khó'], ['Rất khó']]
+  assert.equal(STAGES.length, 8)
+  for (const [progress, tiers] of stages.entries()) {
+    let hard = 0,
+      count = 0
+    for (let attempt = 0; attempt < total; attempt++) {
+      const previous = e.last
+      const id = e.next({ round: progress + 1 + attempt * 8, progress })
+      if (!id) continue
+      assert.notEqual(id, previous)
+      const tier = e.current!.difficulty
+      assert.ok(tiers.includes(tier))
+      count++
+      if (tier === 'Khó') hard++
+    }
+    assert.ok(Math.abs(count / total - 0.55) < 0.02)
+    assert.ok(Math.abs(hard / count - [0, 0, 0, 0, 0.3, 0.6, 1, 0][progress]) < 0.022)
+  }
+})
+test('A mistake on the last gate resets difficulty even though total attempts keep increasing', () => {
+  const e = new AnomalyEngine(items, 421, 1)
+  const r = new Run()
+  r.choose('B')
+  for (let step = 1; step <= 8; step++) {
+    r.startRound(e.next({ round: r.round + 1, progress: r.progress }))
+    assert.ok(r.anomaly)
+    if (step < 8) assert.equal(r.choose('A'), 'correct')
+  }
+  assert.equal(e.current!.difficulty, 'Rất khó')
+  assert.equal(r.choose('B'), 'reset')
+  assert.equal(r.progress, 0)
+  r.startRound(e.next({ round: r.round + 1, progress: r.progress }))
+  assert.equal(r.round, 9)
+  assert.equal(e.current!.difficulty, 'Dễ')
+})
+test('An empty pool never leaks a different tier or repeats the previous anomaly', () => {
+  const e = new AnomalyEngine(items.slice(1, 4), 1, 1)
+  assert.equal(e.next({ round: 1, progress: 0 }), '1')
+  assert.equal(e.next({ round: 2, progress: 1 }), null)
+  assert.equal(e.next({ round: 8, progress: 7 }), null)
+  for (let i = 0; i < 20; i++) {
+    assert.ok(e.next({ round: 6, progress: 5 }))
+    assert.equal(e.current!.difficulty, 'Vừa')
+  }
 })

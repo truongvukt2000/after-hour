@@ -129,7 +129,19 @@ export function architecture(s: Studio, e: Events) {
     [normalPrint],
     [message],
   )
-  s.base.card(X(319) - 0.055, 1.55, Z(238), 1.05, 1.54, poster(s, 0), -Math.PI / 2)
+  const lobbyArt = (eclipse: boolean) =>
+    s.actor(X(319) - 0.055, 1.55, Z(238), -Math.PI / 2).card(0, 0, 0, 1.05, 1.54, poster(s, 0, eclipse))
+  e.swap(
+    [
+      'paper-moon',
+      'Sảnh A',
+      'Rất khó',
+      'Hình tròn sáng trên áp phích đầu tiên bên phải sảnh bị khuyết thành hình trăng lưỡi liềm.',
+      [307.8, 249, 319, 238, 1.6],
+    ],
+    [lobbyArt(false)],
+    [lobbyArt(true)],
+  )
   s.base.card(X(349), 1.52, Z(181) - 0.063, 1.12, 1.49, officePrint(s), Math.PI)
   s.base.card(X(352), 1.5, Z(257) + 0.06, 1, 1.38, officePrint(s))
   for (let z = 86; z < 183; z += 25)
@@ -152,7 +164,16 @@ export function architecture(s: Studio, e: Events) {
       z = i === 3 ? 89 : 73
     const at = s.at(X(x), 0, Z(z), yaw)
     at.box(0, 1.52, 0.02, 0.76, 3.04, 0.14, 0x2b373e).box(0, 1.73, 0.105, 0.717, 0.435, 0.042, inkBlack)
-    at.card(0, 1.73, 0.13, 0.695, 0.413, roomSign(s, i + 1, ['MỘC', 'VÂN', 'LAM', 'HẢI'][i]))
+    const label = !i ? s.actor(X(x), 0, Z(z), yaw) : at
+    label.card(0, 1.73, 0.13, 0.695, 0.413, roomSign(s, i + 1, ['MỘC', 'VÂN', 'LAM', 'HẢI'][i]))
+    if (!i) {
+      const alt = s.actor(X(x), 0, Z(z), yaw).card(0, 1.73, 0.13, 0.695, 0.413, roomSign(s, 0, 'MẤT'))
+      e.swap(
+        ['lost-name', 'Phòng Mộc', 'Khó', 'Biển phòng 01 MỘC đổi thành 00 MẤT.', [424, 81, x, 73, 1.73]],
+        [label],
+        [alt],
+      )
+    }
     at.box(0.44, 1.31, 0, 0.058, 2.62, 0.11, inkBlack)
       .box(1.54, 1.31, 0, 0.058, 2.62, 0.11, inkBlack)
       .box(0.56, 1.17, 0.119, 0.032, 0.53, 0.041, 0xc0c9c7)
@@ -209,15 +230,31 @@ export function architecture(s: Studio, e: Events) {
     [296.5, 151, 0],
     [296.5, 81, -Math.PI / 2],
     [506, 81, -Math.PI / 2],
-  ])
-    s.base.card(X(x), 0.012, Z(z), 0.55, 0.55, turn, yaw, -Math.PI / 2)
+  ]) {
+    if (z === 151) {
+      const disc = s.actor(X(x), 0.012, Z(z), yaw).card(0, 0, 0, 0.55, 0.55, turn, 0, -Math.PI / 2)
+      e.transform(
+        [
+          'wrong-way',
+          'Lối giữa D 08 và D 09',
+          'Khó',
+          'Mũi tên tròn trên sàn đầu lối giữa quay ngược về sảnh A.',
+          [296.5, 165, 296.5, 151, 0.012],
+        ],
+        [disc],
+        () => {
+          disc.rotation.y = yaw + Math.PI
+        },
+      )
+    } else s.base.card(X(x), 0.012, Z(z), 0.55, 0.55, turn, yaw, -Math.PI / 2)
+  }
 }
 export interface Door {
   left: Model
   right: Model
   open: (k: number) => void
 }
-export function exitDoor(s: Studio, kind: 'A' | 'B'): Door {
+export function exitDoor(s: Studio, kind: 'A' | 'B', events: Events): Door {
   const a = kind === 'A',
     p = a ? gateA : gateB,
     yaw = a ? Math.PI : -Math.PI / 2
@@ -247,6 +284,23 @@ export function exitDoor(s: Studio, kind: 'A' | 'B'): Door {
         1,
       ),
     )
+  if (!a) {
+    const reader = s.actor(p.x, 0, p.z, yaw)
+    reader
+      .box(0.83, 1.5, 0.255, 0.09, 0.28, 0.039, 0x10161b)
+      .bulb(0.83, 1.53, 0.278, 0.033, 0.038, 0.008, color)
+    events.swap(
+      [
+        'extra-reader',
+        'Cổng B',
+        'Rất khó',
+        'Một đầu đọc thẻ thứ hai xuất hiện phía trên đầu đọc bên phải cổng B.',
+        [672, 81, 695, 81, 1.37],
+      ],
+      [],
+      [reader],
+    )
+  }
   const halves: Model[] = []
   for (const side of [-1, 1]) {
     at.box(side * 0.796, 1.22, 0.11, 0.11, 2.42, 0.26, 0x35434a)

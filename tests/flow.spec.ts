@@ -449,7 +449,38 @@ test('Gate truth table, one transition per crossing, 8 verified decisions and re
       await scenario(anomaly ? 'print-job' : null, 4)
       expect(await cross(a)).toBe(a === anomaly ? 5 : 0)
       expect(await page.evaluate(() => window.afterHours!.run.round)).toBe(2)
+      const tier = await page.evaluate(() => window.afterHours!.engine.current?.difficulty)
+      if (tier) expect(a === anomaly ? ['Vừa', 'Khó'] : ['Dễ']).toContain(tier)
     }
+  // At the real rate the final gate can require either answer. Draw from the
+  // actual office catalogue; do not force IDs or a 100% rate for this check.
+  const finalDraw = await page.evaluate(() => {
+    const { engine } = window.afterHours!
+    const rate = engine.chance
+    const finalTiers = new Set<string>()
+    let anomalous = 0
+    const trials = 2000
+    engine.reseed(724)
+    for (let i = 0; i < trials; i++) {
+      if (engine.next({ progress: 7, round: 8 + i })) {
+        anomalous++
+        finalTiers.add(engine.current!.difficulty)
+      }
+    }
+    engine.clear()
+    return { rate, tiers: [...finalTiers], frequency: anomalous / trials }
+  })
+  expect(finalDraw.rate).toBe(0.55)
+  expect(finalDraw.tiers).toEqual(['Rất khó'])
+  expect(Math.abs(finalDraw.frequency - 0.55)).toBeLessThan(0.035)
+  // A normal final still awards victory at B. The expert final must reset at B.
+  await scenario('clip-down', 7)
+  expect(await cross(false)).toBe(0)
+  await scenario(null, 7)
+  expect(await cross(false, true)).toBe(8)
+  await expect(page.locator('#win')).toBeVisible()
+  await button(page, 'restart').click()
+  await expect(page.locator('#score')).toBeVisible()
   // Force anomalies for this run, so a normal round cannot mask an early difficulty regression.
   await page.evaluate(() => {
     const g = window.afterHours!
@@ -463,7 +494,8 @@ test('Gate truth table, one transition per crossing, 8 verified decisions and re
       return [g.run.round, g.engine.current?.difficulty] as const
     })
     expect(round).toBe(i)
-    if (i <= 4) expect(level).toEqual('Dễ')
+    const levels = [['Dễ'], ['Dễ'], ['Vừa'], ['Vừa'], ['Vừa', 'Khó'], ['Vừa', 'Khó'], ['Khó'], ['Rất khó']]
+    expect(levels[i - 1]).toContain(level)
     const a = !!level
     expect(await cross(a, i === 8)).toBe(i)
   }
@@ -521,42 +553,61 @@ test('All real effects change pixels from the route, and every reset restores th
     'roots',
     'inverted',
     'lockdown',
+    'backwards',
+    'lost-name',
+    'wrong-way',
+    'screens-crossed',
+    'quiet-printer',
+    'missing-pass',
+    'paper-moon',
+    'desk-swap',
+    'dial-swap',
+    'low-handle',
+    'clip-down',
+    'extra-reader',
   ]
   expect(effects.map((a) => a.id).sort()).toEqual(wanted.sort())
   expect(effects.find((a) => a.id === 'floor-zero')?.description).toContain(
     'tầng 02 bên trái sảnh đổi thành tầng 00',
   )
   expect(effects.find((a) => a.id === 'inverted')?.description).toContain('tầng 02')
+  const tiers = [['Dễ'], ['Dễ'], ['Vừa'], ['Vừa'], ['Vừa', 'Khó'], ['Vừa', 'Khó'], ['Khó'], ['Rất khó']]
   const rounds = await page.evaluate(() => {
     const { engine } = window.afterHours!
-    const first = new Set<string>(),
-      fifth = new Set<string>()
+    const sets = Array.from({ length: 8 }, () => new Set<string>())
     engine.chance = 1
     let duplicates = 0,
       normals = 0
     for (let seed = 0; seed < 500; seed++) {
       engine.reseed(seed)
-      for (let round = 1; round <= 5; round++) {
+      for (let progress = 0; progress < 8; progress++) {
         const previous = engine.last
-        const id = engine.next({ round, progress: 0 })
+        const id = engine.next({ round: progress + 1, progress })
         if (id === previous) duplicates++
         if (!id) normals++
-        else (round < 5 ? first : fifth).add(id)
+        else sets[progress].add(id)
       }
     }
     engine.reseed(1)
     engine.chance = 0.55
-    return { first: [...first].sort(), fifth: [...fifth].sort(), duplicates, normals }
+    return { ids: sets.map((s) => [...s].sort()), duplicates, normals }
   })
   expect(rounds).toEqual({
-    first: effects
-      .filter((a) => a.difficulty === 'Dễ')
-      .map((a) => a.id)
-      .sort(),
-    fifth: wanted,
+    ids: tiers.map((t) =>
+      effects
+        .filter((a) => t.includes(a.difficulty))
+        .map((a) => a.id)
+        .sort(),
+    ),
     duplicates: 0,
     normals: 0,
   })
+  expect(
+    effects
+      .filter((a) => a.difficulty === 'Rất khó')
+      .map((a) => a.id)
+      .sort(),
+  ).toEqual(['paper-moon', 'desk-swap', 'dial-swap', 'low-handle', 'clip-down', 'extra-reader'].sort())
   const out = []
   if (process.env.EVIDENCE) mkdirSync('test-results/evidence', { recursive: true })
   for (const a of effects) {

@@ -76,7 +76,8 @@ function throat(torso: Cloth, skin: number, bottom: number) {
   })
 }
 
-export function collar(torso: Cloth, polo: boolean, shirt: number, trim: number, skin: number) {
+export function collar(torso: Cloth, pass: Cloth | null, shirt: number, trim: number, skin: number) {
+  const polo = !!pass
   const bottom = polo ? 1.412 : 1.428
   throat(torso, skin, bottom)
   const fold = polo ? 0x30353c : 0xe6ebef
@@ -123,7 +124,8 @@ export function collar(torso: Cloth, polo: boolean, shirt: number, trim: number,
     quad(edge, seam, rim, base, p(0.006, bottom, polo ? 0.123 : 0.116))
     torso.strip(polo ? 0xb4914a : 0xcedae1, lip, rim, 0.0025)
     torso.strip(polo ? 0xb4914a : 0xcedae1, rim, base, 0.0025)
-    if (polo) {
+    if (pass) {
+      const ribbon = (col: number, a: V, b: V, c: V, d: V) => pass.patch(col, a, b, c).patch(col, a, c, d)
       // The lanyard emerges from under the collar, then lies against the chest.
       const path = [
         p(0.09, 1.439, 0.087),
@@ -138,14 +140,14 @@ export function collar(torso: Cloth, polo: boolean, shirt: number, trim: number,
       for (let j = 1; j < path.length; j++) {
         const a = path[j - 1],
           b = path[j]
-        quad(
+        ribbon(
           j < 3 ? 0xb52b41 : 0xc42e4a,
           border(a, -0.009),
           border(a, 0.009),
           border(b, 0.009),
           border(b, -0.009),
         )
-        quad(0x822238, border(a, 0.009), border(a, 0.01), border(b, 0.01), border(b, 0.009))
+        ribbon(0x822238, border(a, 0.009), border(a, 0.01), border(b, 0.01), border(b, 0.009))
       }
     }
   }

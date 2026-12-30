@@ -36,23 +36,35 @@ function printer(s: Studio, e: Events) {
     )
   }
   for (const i of [-1, 1]) a.box(i * 0.388, 0.957, -0.014, 0.062, 0.268, 0.46, 0xadb2b0)
-  a.card(
-    0,
-    1.753,
-    -0.207,
-    0.69,
-    0.242,
-    s.label(
-      'copy',
-      512,
-      184,
-      (c, w, h) => {
-        c.fillStyle = '#233137'
-        c.fillRect(0, 0, w, h)
-        ink(c, 'KHU IN ẤN', w / 2, h / 2, 64, '#d0dbde')
-      },
-      0.4,
-    ),
+  const printSign = (text: string) =>
+    s.actor(px, 0, pz, rot).card(
+      0,
+      1.753,
+      -0.207,
+      0.69,
+      0.242,
+      s.label(
+        'copy' + text,
+        512,
+        184,
+        (c, w, h) => {
+          c.fillStyle = '#233137'
+          c.fillRect(0, 0, w, h)
+          ink(c, text, w / 2, h / 2, text === 'KHU IN ẤN' ? 64 : 58, '#d0dbde')
+        },
+        0.4,
+      ),
+    )
+  e.swap(
+    [
+      'quiet-printer',
+      'Khu in ấn',
+      'Khó',
+      'Biển trên máy in đổi từ KHU IN ẤN thành KHU IM LẶNG.',
+      [308, 208, 316.45, 198.5, 1.75],
+    ],
+    [printSign('KHU IN ẤN')],
+    [printSign('KHU IM LẶNG')],
   )
   s.bake.shadow(px, pz, 0.53, 0.87, 0.42, 0.86)
   const sheet = s.actor(px, 0, pz, rot),
@@ -99,14 +111,15 @@ function clock(s: Studio, e: Events) {
   caseM
     .cyl(0, 0, -0.002, 1.062, 0.132, 1.062, 0x23262a, pi / 2)
     .cyl(0, 0, 0.051, 1, 0.07, 1, 0xc3c7be, pi / 2)
-    .card(
+  const dial = (flipped: boolean) =>
+    s.actor(px, 1.805, pz, yaw).card(
       0,
       0,
       0.089,
       1,
       1,
       s.label(
-        'dial',
+        flipped ? 'dial-swapped' : 'dial',
         512,
         512,
         (c, w, h) => {
@@ -122,8 +135,18 @@ function clock(s: Studio, e: Events) {
             c.fillStyle = '#122432'
             c.fillRect(-2, -238, i % 5 ? 3 : 6, i % 5 ? 9 : 22)
             c.restore()
-            if (i % 5 === 0)
-              ink(c, String(i === 0 ? 12 : i / 5), Math.sin(a) * 189, -Math.cos(a) * 189, 43, '#142329')
+            if (i % 5 === 0) {
+              const hour = i === 0 ? 12 : i / 5
+              const label = flipped && (hour === 3 || hour === 9) ? 12 - hour : hour
+              ink(
+                c,
+                String(label),
+                Math.sin(a) * 188,
+                -Math.cos(a) * 188,
+                hour % 3 === 0 ? 55 : 43,
+                '#142329',
+              )
+            }
           }
           ink(c, 'N O R T H', 0, 92, 16, '#304048')
         },
@@ -131,6 +154,17 @@ function clock(s: Studio, e: Events) {
         true,
       ),
     )
+  e.swap(
+    [
+      'dial-swap',
+      'Đồng hồ cạnh lối rẽ',
+      'Rất khó',
+      'Số 3 và số 9 đổi chỗ trên mặt đồng hồ. Kim vẫn chạy đúng chiều.',
+      [336, 78, 350, 64, 1.8],
+    ],
+    [dial(false)],
+    [dial(true)],
+  )
   const hands = [0, 1, 2].map((i) => {
     const a = s.actor(px, 1.805, pz, yaw)
     const size = [0.225, 0.31, 0.409][i]

@@ -43,7 +43,8 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     0,
     0.0013,
   )
-  collar(torso, front, shirt, trim, skin)
+  const pass = front ? new Cloth() : null
+  collar(torso, pass, shirt, trim, skin)
   torso.form(pants, [
     [0.76, 0.267, 0.168],
     [0.808, 0.366, 0.206],
@@ -55,13 +56,31 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     [0.944, 0.381, 0.248],
   ])
   torso.box(0x8e9496, [0, 0.924, 0.127], [0.066, 0.033, 0.009])
-  if (front) {
-    torso
+  if (pass) {
+    pass
       .box(0x9da9af, [0, 1.15, 0.149], [0.021, 0.041, 0.012])
       .box(0x11181b, [0, 1.092, 0.153], [0.11, 0.087, 0.012])
       .box(0xe3e4e0, [0, 1.093, 0.161], [0.099, 0.074, 0.005])
       .box(0x344258, [-0.026, 1.095, 0.165], [0.032, 0.046, 0.006])
-    for (let j = 0; j < 3; j++) torso.box(0x576064, [0.017, 1.11 - j * 0.012, 0.166], [0.041, 0.005, 0.005])
+    for (let j = 0; j < 3; j++) pass.box(0x576064, [0.017, 1.11 - j * 0.012, 0.166], [0.041, 0.005, 0.005])
+    const badge = pass.join(root, mat)
+    badge.name = 'Thẻ nhân viên'
+    e.add(
+      [
+        'missing-pass',
+        'Cuối dãy D 08',
+        'Khó',
+        'Người áo đen vẫn cầm điện thoại nhưng không còn dây đỏ và thẻ nhân viên.',
+        [296.5, 98, 286.3, 84.35, 1.32],
+      ],
+      () => {
+        badge.visible = false
+      },
+      () => {
+        badge.visible = true
+      },
+    )
+    e.checks.push(() => [+badge.visible])
   } else {
     torso.strip(0xd3dbdf, [0, 1.371, 0.135], [0, 0.953, 0.129], 0.028)
     torso.box(0xc3cdd4, [0.111, 1.302, 0.117], [0.108, 0.018, 0.016], [0, 0.305, 0])
@@ -181,6 +200,24 @@ function person(s: Studio, e: Events, i: 0 | 1) {
     placard.position.set(0.015, 1.2, 0.196)
     placard.rotation.set(-0.15, 0.05, 0.13)
     root.add(placard)
+    placard.name = 'Bảng hồ sơ'
+    const upright = placard.rotation.z
+    e.add(
+      [
+        'clip-down',
+        'Kính phòng Vân',
+        'Rất khó',
+        'Người áo trắng vẫn đi lại nhưng cầm ngược bảng hồ sơ. Kẹp giấy nằm ở mép dưới.',
+        [550, 80, 550, 67.15, 1.2],
+      ],
+      () => {
+        placard.rotation.z = upright + Math.PI
+      },
+      () => {
+        placard.rotation.z = upright
+      },
+    )
+    e.checks.push(() => [placard.rotation.z])
   }
   const normal = () => {
     pivot.rotation.set(front ? 0.119 : 0.045, front ? 0.042 : 0.117, front ? 0 : 0.081, 'YXZ')

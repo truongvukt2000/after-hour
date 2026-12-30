@@ -42,6 +42,26 @@ export class Events {
   track(...actors: Model[]) {
     actors.forEach((a) => this.models.add(a))
   }
+  /** One-off prop changes. Restore exact transforms instead of undoing
+   * successive rotations, which can introduce drift between rounds. */
+  transform(meta: Meta, actors: Model[], change: () => void) {
+    this.track(...actors)
+    const home = actors.map((a) => ({ position: a.position.clone(), rotation: a.obj.quaternion.clone() }))
+    this.add(
+      meta,
+      () => {
+        change()
+        actors.forEach((a) => a.sync())
+      },
+      () => {
+        actors.forEach((a, i) => {
+          a.position.copy(home[i].position)
+          a.obj.quaternion.copy(home[i].rotation)
+          a.sync()
+        })
+      },
+    )
+  }
   swap(meta: Meta, off: Model[], on: Model[], tick?: (t: number) => void) {
     this.track(...off, ...on)
     on.forEach((a) => (a.visible = false))

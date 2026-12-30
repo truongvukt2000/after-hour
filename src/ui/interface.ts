@@ -13,7 +13,7 @@ const option = (value: string, label: string) =>
 const rules = `<div class="rules"><p><strong>Lượt đầu để ghi nhớ.</strong> Nhớ vị trí của 5 nhân viên và đồ vật trên đường đến B. Lượt này không tính điểm.</p>
  <p><b class="seal a">A</b><span>Thấy điều bất thường? Quay lại sảnh, đi qua cổng <strong>A</strong>.</span></p>
  <p><b class="seal b">B</b><span>Mọi thứ vẫn như cũ? Đi hết hành lang, qua cổng <strong>B</strong>.</span></p>
- <p>${EASY_ROUNDS} lượt tính điểm đầu chỉ có thể gặp bất thường dễ. Đúng <strong>8 lượt liên tiếp</strong> để thoát. Sai, chuỗi về 0.</p></div>`
+ <p>${EASY_ROUNDS} lượt tính điểm đầu chỉ có bất thường dễ. Độ khó tăng dần. Lượt 8 có thể bình thường hoặc rất khó. Đúng <strong>8 lượt liên tiếp</strong> để thoát. Sai, chuỗi về 0.</p></div>`
 export function mount() {
   document.body.insertAdjacentHTML(
     'beforeend',

@@ -132,11 +132,30 @@ function decorations(s: Studio, e: Events) {
   s.bake.light(X(516), Z(98), 3.8, 0.77, [0.57, 0.98, 0.71])
   s.bake.shadow(X(515), Z(98.5), 0.5, 0.5, 0.55, 0.79)
   const rack = s.at(X(511), 0, Z(71))
+  const pull = (model: Model, center: number, h: number) =>
+    model
+      .box(center, h, 0.178, 0.14, 0.042, 0.019, 0x242d31)
+      .box(center, h + 0.013, 0.197, 0.134, 0.014, 0.026, 0xc3c6bd)
   // Recessed service cabinets along the meeting-room wall.
   for (let i = 0; i < 4; i++) {
-    rack
-      .box((i - 1.5) * 0.328, 0.49, 0, 0.32, 0.94, 0.345, 0x7d858b)
-      .box((i - 1.5) * 0.328, 0.826, 0.178, 0.103, 0.025, 0.024, 0x30343a)
+    const x = (i - 1.5) * 0.328
+    rack.box(x, 0.49, 0, 0.32, 0.94, 0.345, 0x7d858b)
+    if (i === 2) {
+      const handle = pull(s.actor(X(511) + x, 0.826, Z(71)), 0, 0)
+      e.transform(
+        [
+          'low-handle',
+          'Dãy tủ cạnh góc xanh',
+          'Rất khó',
+          'Tay nắm thứ ba từ trái sang trên dãy bốn cánh tủ nằm ở phần dưới cánh tủ thay vì sát mép trên.',
+          [512, 82, 511, 71, 0.55],
+        ],
+        [handle],
+        () => {
+          handle.position.y = 0.235
+        },
+      )
+    } else pull(rack, x, 0.826)
   }
   const n = s.actor(X(590), 0, Z(89) - 0.057, pi)
   const til = s.actor(X(590), 0, Z(89) - 0.057, pi)

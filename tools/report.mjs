@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 const folder = resolve(process.argv[2] || 'test-results/evidence')
 const file = resolve(process.argv[3] || 'test-results/doi-chieu.html')
@@ -27,6 +27,18 @@ const texts = {
   roots: 'Cây mọc ngược',
   inverted: 'Biển treo ngược',
   lockdown: 'Đèn báo động',
+  backwards: 'Ghế quay lưng',
+  'lost-name': 'Biển phòng lạ',
+  'wrong-way': 'Lối về',
+  'screens-crossed': 'Hai màn hình đổi chỗ',
+  'quiet-printer': 'Im lặng tuyệt đối',
+  'missing-pass': 'Thẻ nhân viên biến mất',
+  'paper-moon': 'Trăng khuyết',
+  'desk-swap': 'Vị trí cuốn sổ',
+  'dial-swap': 'Ba giờ hay chín giờ?',
+  'low-handle': 'Cánh tủ thứ ba',
+  'clip-down': 'Tờ giấy ngược',
+  'extra-reader': 'Thêm một đầu đọc thẻ',
 }
 const order = Object.keys(texts)
 const shots = JSON.parse(readFileSync(resolve(folder, 'checks.json'), 'utf8')).sort(
@@ -72,7 +84,7 @@ aside{display:flex;flex-direction:column;gap:18px}label{display:grid;gap:10px}
 select{width:100%;min-width:0}aside section{padding-top:19px;border-top:1px solid #254046}
 #mini{display:block;width:100%;margin:14px auto}
 footer{padding-top:22px;border-top:1px solid #254046}
-@media(max-width:850px){main{grid-template-columns:1fr;margin-top:17px}#mini{max-width:370px}nav{font-size:13px}button{padding:9px 10px}header{padding-bottom:16px}}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);margin-top:17px}#mini{max-width:370px}nav{font-size:13px}button{padding:9px 10px}header{padding-bottom:16px}}
 </style></head><body>
 <header><div><mark>AFTER HOURS &nbsp; / &nbsp; KIỂM THỬ</mark><h1>Đối chiếu ${shots.length} hiện tượng</h1></div><small>Ảnh chụp trong game · 960 × 540<br>Trang này có tiết lộ các hiện tượng.</small></header>
 <main><article>
@@ -81,8 +93,9 @@ footer{padding-top:22px;border-top:1px solid #254046}
 <figure><img id="frame" alt=""></figure>
 <small>Nhấn vào ảnh hoặc phím cách để chuyển trạng thái. Dùng ← và → để đổi hiện tượng.</small>
 </article>
-<aside><label><span id="n"></span><select id="list" aria-label="Chọn hiện tượng"></select></label>
-<div><span class="label" id="area"></span><h2 id="name"></h2><p id="desc"></p></div>
+<aside><label><mark>ĐỘ KHÓ</mark><select id="tier" aria-label="Lọc theo độ khó"></select></label>
+<label><span id="n"></span><select id="list" aria-label="Chọn hiện tượng"></select></label>
+<div><span class="label" id="area"></span><h2 id="name"></h2><p id="desc"></p><small id="stage"></small></div>
 <section><mark>VỊ TRÍ QUAN SÁT</mark>
 <svg id="mini" viewBox="8 0 707 300" aria-label="Vị trí chụp trên tuyến chữ L">
 <path d="M26 19H697V140H521V223H426V285H297V223H26Z" fill="#17292d" stroke="#55777c" stroke-width="3"/>
@@ -97,11 +110,24 @@ footer{padding-top:22px;border-top:1px solid #254046}
 <p>Đếm một pixel thay đổi nếu tổng chênh lệch tuyệt đối ở ba kênh màu lớn hơn 54. Khi kiểm tra khôi phục, dùng ngưỡng 6. Đây là ảnh tĩnh của hiện tượng. Các thay đổi chuyển động được xem đầy đủ qua chế độ debug của game.</p></details>
 <mark>${shots.length}/${shots.length} ĐẠT &nbsp; · &nbsp; ${residual} PIXEL CÒN KHÁC SAU RESET</mark></footer>
 <script>
-const data=${JSON.stringify(shots)};
+const allShots=${JSON.stringify(shots)};let data=allShots;
 let k=0,active=false;
 const el=id=>document.getElementById(id);
 const n=i=>String(i).padStart(2,'0');
-data.forEach((a,i)=>el('list').add(new Option(n(i+1)+'   '+a.title,i)));
+const levels={'Dễ':'Lượt 1–2','Vừa':'Lượt 3–6','Khó':'Lượt 5–7','Rất khó':'Chỉ lượt 8'};
+el('tier').add(new Option('Tất cả · '+allShots.length,''));
+for(const level of Object.keys(levels)){
+ const count=allShots.filter(a=>a.difficulty===level).length;
+ if(count)el('tier').add(new Option(level+' · '+count,level));
+}
+function filter(){
+ const tier=el('tier').value;
+ data=allShots.filter(a=>!tier||a.difficulty===tier);
+ el('list').replaceChildren();
+ data.forEach((a,i)=>el('list').add(new Option(n(i+1)+'   '+a.title,i)));
+ k=0;active=false;draw();
+}
+el('tier').onchange=filter;
 for(const x of [50,84,118,151,185,219,252,282,310,341,375,409,442,476]){
  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
  for(const [key,value] of Object.entries({x:x-7,y:92,width:14,height:74}))r.setAttribute(key,value);
@@ -113,6 +139,7 @@ function draw(){
  el('frame').src=active?a.effect:a.normal;el('frame').alt=a.title+(active?' · bất thường':' · bình thường');
  el('normal').setAttribute('aria-pressed',!active);el('effect').setAttribute('aria-pressed',active);
  el('name').textContent=a.title;el('area').textContent=a.zone+'   /   '+a.difficulty;
+ el('stage').textContent=levels[a.difficulty]+' · 55% khả năng có bất thường mỗi lượt';
  el('desc').textContent=a.description;el('code').textContent=a.id;
  const [x,z,u,v]=a.view;
  el('dot').setAttribute('cx',x);el('dot').setAttribute('cy',z);
@@ -125,8 +152,8 @@ el('next').onclick=()=>change(1);el('prev').onclick=()=>change(-1);
 el('normal').onclick=()=>{active=false;draw()};el('effect').onclick=()=>{active=true;draw()};
 el('list').onchange=()=>{k=Number(el('list').value);change(0)}
 el('frame').onclick=()=>{active=!active;draw()};
-document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.code==='ArrowRight')change(1);if(e.code==='ArrowLeft')change(-1);if(e.code==='Space'){e.preventDefault();active=!active;draw()}}
-draw();
+document.onkeydown=e=>{if(e.target.closest('select,summary')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.code==='ArrowRight')change(1);if(e.code==='ArrowLeft')change(-1);if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();active=!active;draw()}}
+filter();
 </script></body></html>`,
 )
 console.log('Written', shots.length, 'blended pairs to', file)

@@ -30,6 +30,66 @@
     "residual": 0
   },
   {
+    "id": "paper-moon",
+    "zone": "Sảnh A",
+    "difficulty": "Rất khó",
+    "description": "Hình tròn sáng trên áp phích đầu tiên bên phải sảnh bị khuyết thành hình trăng lưỡi liềm.",
+    "view": [
+      307.8,
+      249,
+      319,
+      238,
+      1.6
+    ],
+    "changed": 1586,
+    "residual": 0
+  },
+  {
+    "id": "lost-name",
+    "zone": "Phòng Mộc",
+    "difficulty": "Khó",
+    "description": "Biển phòng 01 MỘC đổi thành 00 MẤT.",
+    "view": [
+      424,
+      81,
+      437.5,
+      73,
+      1.73
+    ],
+    "changed": 651,
+    "residual": 0
+  },
+  {
+    "id": "wrong-way",
+    "zone": "Lối giữa D 08 và D 09",
+    "difficulty": "Khó",
+    "description": "Mũi tên tròn trên sàn đầu lối giữa quay ngược về sảnh A.",
+    "view": [
+      296.5,
+      165,
+      296.5,
+      151,
+      0.012
+    ],
+    "changed": 461,
+    "residual": 0
+  },
+  {
+    "id": "extra-reader",
+    "zone": "Cổng B",
+    "difficulty": "Rất khó",
+    "description": "Một đầu đọc thẻ thứ hai xuất hiện phía trên đầu đọc bên phải cổng B.",
+    "view": [
+      672,
+      81,
+      695,
+      81,
+      1.37
+    ],
+    "changed": 900,
+    "residual": 0
+  },
+  {
     "id": "pulse",
     "zone": "Hành lang trên",
     "difficulty": "Dễ",
@@ -45,6 +105,21 @@
     "residual": 0
   },
   {
+    "id": "backwards",
+    "zone": "Đầu dãy D 09",
+    "difficulty": "Khó",
+    "description": "Ghế xanh nhạt ở đầu dãy D 09 quay lưng về phía bàn.",
+    "view": [
+      309,
+      175.5,
+      320.5,
+      159,
+      0.78
+    ],
+    "changed": 6421,
+    "residual": 0
+  },
+  {
     "id": "restless",
     "zone": "Cuối lối giữa",
     "difficulty": "Dễ",
@@ -57,6 +132,21 @@
       0.69
     ],
     "changed": 3619,
+    "residual": 0
+  },
+  {
+    "id": "desk-swap",
+    "zone": "Đầu dãy D 08",
+    "difficulty": "Rất khó",
+    "description": "Cốc cà phê và cuốn sổ xanh của lập trình viên đổi vị trí cho nhau.",
+    "view": [
+      291,
+      174,
+      283,
+      163,
+      0.83
+    ],
+    "changed": 3842,
     "residual": 0
   },
   {
@@ -105,6 +195,36 @@
     "residual": 0
   },
   {
+    "id": "screens-crossed",
+    "zone": "Lối giữa D 08 và D 09",
+    "difficulty": "Khó",
+    "description": "Hai màn hình trên tay đỡ đổi nội dung. Bản vẽ sang D 09, mã nguồn sang D 08.",
+    "view": [
+      296.5,
+      157,
+      310.2,
+      145,
+      1.53
+    ],
+    "changed": 1948,
+    "residual": 0
+  },
+  {
+    "id": "quiet-printer",
+    "zone": "Khu in ấn",
+    "difficulty": "Khó",
+    "description": "Biển trên máy in đổi từ KHU IN ẤN thành KHU IM LẶNG.",
+    "view": [
+      308,
+      208,
+      316.45,
+      198.5,
+      1.75
+    ],
+    "changed": 1188,
+    "residual": 0
+  },
+  {
     "id": "print-job",
     "zone": "Khu in ấn",
     "difficulty": "Dễ",
@@ -146,7 +266,7 @@
       121,
       1.57
     ],
-    "changed": 12637,
+    "changed": 12643,
     "residual": 0
   },
   {
@@ -162,6 +282,21 @@
       1.46
     ],
     "changed": 522,
+    "residual": 0
+  },
+  {
+    "id": "dial-swap",
+    "zone": "Đồng hồ cạnh lối rẽ",
+    "difficulty": "Rất khó",
+    "description": "Số 3 và số 9 đổi chỗ trên mặt đồng hồ. Kim vẫn chạy đúng chiều.",
+    "view": [
+      336,
+      78,
+      350,
+      64,
+      1.8
+    ],
+    "changed": 130,
     "residual": 0
   },
   {
@@ -210,6 +345,21 @@
     "residual": 0
   },
   {
+    "id": "low-handle",
+    "zone": "Dãy tủ cạnh góc xanh",
+    "difficulty": "Rất khó",
+    "description": "Tay nắm thứ ba từ trái sang trên dãy bốn cánh tủ nằm ở phần dưới cánh tủ thay vì sát mép trên.",
+    "view": [
+      512,
+      82,
+      511,
+      71,
+      0.55
+    ],
+    "changed": 279,
+    "residual": 0
+  },
+  {
     "id": "inverted",
     "zone": "Khu phía đông",
     "difficulty": "Vừa",
@@ -240,6 +390,21 @@
     "residual": 0
   },
   {
+    "id": "missing-pass",
+    "zone": "Cuối dãy D 08",
+    "difficulty": "Khó",
+    "description": "Người áo đen vẫn cầm điện thoại nhưng không còn dây đỏ và thẻ nhân viên.",
+    "view": [
+      296.5,
+      98,
+      286.3,
+      84.35,
+      1.32
+    ],
+    "changed": 684,
+    "residual": 0
+  },
+  {
     "id": "wave",
     "zone": "Cuối dãy D 08",
     "difficulty": "Dễ",
@@ -252,6 +417,21 @@
       1.41
     ],
     "changed": 4500,
+    "residual": 0
+  },
+  {
+    "id": "clip-down",
+    "zone": "Kính phòng Vân",
+    "difficulty": "Rất khó",
+    "description": "Người áo trắng vẫn đi lại nhưng cầm ngược bảng hồ sơ. Kẹp giấy nằm ở mép dưới.",
+    "view": [
+      550,
+      80,
+      550,
+      67.15,
+      1.2
+    ],
+    "changed": 890,
     "residual": 0
   },
   {

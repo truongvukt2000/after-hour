@@ -249,9 +249,9 @@ export function screen(s: Studio, image: 'off' | 'desktop' | 'alert' | 'face' | 
     image === 'off' ? 0.1 : 0.96,
   )
 }
-export function poster(s: Studio, i: number) {
+export function poster(s: Studio, i: number, eclipse = false) {
   return s.label(
-    'art' + i,
+    'art' + i + (eclipse ? '-eclipse' : ''),
     512,
     750,
     (c, w, h) => {
@@ -269,6 +269,12 @@ export function poster(s: Studio, i: number) {
       c.beginPath()
       c.arc(241, 346, 78, 0, 7)
       c.fill()
+      if (eclipse) {
+        c.fillStyle = pal[0]
+        c.beginPath()
+        c.arc(266, 328, 55, 0, Math.PI * 2)
+        c.fill()
+      }
       ink(c, 'N O R T H     /     0 ' + (i + 1), 255, 700, 25, pal[1])
       grain(c, w, h, 18)
     },

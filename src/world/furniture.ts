@@ -50,13 +50,15 @@ export function taskChair(m: Model, col = chairColor, arms = true, detail = true
 }
 function seatsAndEvents(s: Studio, e: Events) {
   const slidingSeat = 'desk-8-1-0'
-  let slide!: Model
+  const turnSeat = 'desk-8-1-4'
+  let slide!: Model, chair!: Model
   for (const a of seats) {
     const close = a.x >= 260 && a.x < 510 && a.z <= 168 && (a.z < 115 || a.x < 353 || a.z > 153)
-    const dyn = a.key === slidingSeat
+    const dyn = a.key === slidingSeat || a.key === turnSeat
     const yaw = a.yaw + (s.rnd() - 0.5) * (['desk-7--1-4', 'desk-11-1-0'].includes(a.key) ? 0 : 0.14)
     const m = dyn ? s.actor(X(a.x), 0, Z(a.z), yaw) : s.at(X(a.x), 0, Z(a.z), yaw)
-    if (dyn) slide = m
+    if (a.key === slidingSeat) slide = m
+    if (a.key === turnSeat) chair = m
     const col =
       a.kind === 'lounge'
         ? a.x < 558
@@ -67,9 +69,22 @@ function seatsAndEvents(s: Studio, e: Events) {
           : a.kind === 'team'
             ? 0x857a6f
             : chairColor
-    taskChair(m, a.key === 'desk-8-1-4' ? 0x91b3ab : col, a.kind !== 'team', close)
-    if (!dyn) s.bake.shadow(X(a.x), Z(a.z), 0.34, 0.36, 0.41, 0.74)
+    taskChair(m, a.key === turnSeat ? 0x91b3ab : col, a.kind !== 'team', close)
+    if (a.key !== slidingSeat) s.bake.shadow(X(a.x), Z(a.z), 0.34, 0.36, 0.41, 0.74)
   }
+  e.transform(
+    [
+      'backwards',
+      'Đầu dãy D 09',
+      'Khó',
+      'Ghế xanh nhạt ở đầu dãy D 09 quay lưng về phía bàn.',
+      [309, 175.5, 320.5, 159, 0.78],
+    ],
+    [chair],
+    () => {
+      chair.rotation.y += Math.PI
+    },
+  )
   const sx = slide.position.x,
     sz = slide.position.z,
     sy = slide.rotation.y
@@ -310,7 +325,7 @@ export function furniture(s: Studio, e: Events) {
                 (a + b) % 6 ? 0x36434b : 0x52626b,
               )
           keys.box(0.242, 0.764, 0.335, 0.221, 0.004, 0.222, 0x43565c)
-          const cup = s.at(station.keyX, 0, Z(z) + (i === 7 ? 0.453 : 0.78))
+          const cup = s.actor(station.keyX, 0, Z(z) + (i === 7 ? 0.453 : 0.78))
           cup
             .cyl(0, 0.836, 0, 0.105, 0.149, 0.105, 0xd6cdb5)
             .cyl(0, 0.912, 0, 0.096, 0.007, 0.096, 0x45322a)
@@ -318,11 +333,28 @@ export function furniture(s: Studio, e: Events) {
           s.bake.desk(cup.position.x, cup.position.z, 0.095, 0.092, 0.69, 0.114)
           s.bake.desk(keys.position.x + (i === 7 ? -0.314 : 0.311), Z(z), 0.15, 0.41, 0.48, 0.08)
           const shade = i === 7 ? 0x24797b : 0x936637
-          const book = s.at(X(i === 7 ? 284.5 : 410.19), 0, Z(z) + (i === 7 ? 0.4 : 0.71), 0.172)
+          const book = s.actor(X(i === 7 ? 284.5 : 410.19), 0, Z(z) + (i === 7 ? 0.4 : 0.71), 0.172)
           book
             .box(0, 0.784, 0, 0.169, 0.044, 0.243, shade)
             .box(0, 0.785, 0.006, 0.154, 0.028, 0.24, 0xefe5cf)
             .box(0.017, 0.811, 0, 0.009, 0.009, 0.135, 0x242628, 0.28)
+          if (i === 7) {
+            const cupSpot = cup.position.clone()
+            e.transform(
+              [
+                'desk-swap',
+                'Đầu dãy D 08',
+                'Rất khó',
+                'Cốc cà phê và cuốn sổ xanh của lập trình viên đổi vị trí cho nhau.',
+                [291, 174, 283, 163, 0.83],
+              ],
+              [cup, book],
+              () => {
+                cup.position.copy(book.position)
+                book.position.copy(cupSpot)
+              },
+            )
+          }
         }
         if (special) {
           const alt = s.actor(baseX, 0, Z(z), yaw)
@@ -360,6 +392,8 @@ export function furniture(s: Studio, e: Events) {
       }
   }
   // A pair of shared work displays face the aisle on swivel arms.
+  const panels: Model[] = [],
+    switched: Model[] = []
   for (const [idx, x, z, yaw] of [
     [0, 310.2, 145, -0.91],
     [1, 282.9, 129, 0.89],
@@ -368,11 +402,25 @@ export function furniture(s: Studio, e: Events) {
     const plate = idx ? 'layout' : 'editor'
     a.box(0, 1.526, 0, 0.587, 0.347, 0.042, 0x0b1119)
       .box(0, 1.448, -0.037, 0.104, 0.09, 0.059, 0x222b31)
-      .card(0, 1.53, 0.022, 0.561, 0.316, workScreen(s, plate))
       .rod([0.112, 0.767, 0.011], [0.112, 1.376, 0.011], 0.037, 0x323d45)
       .rod([0.112, 1.376, 0.011], [0, 1.448, -0.045], 0.034, 0x384550)
+    const panel = (content: WorkContent) =>
+      s.actor(X(x), 0, Z(z), yaw).card(0, 1.53, 0.022, 0.561, 0.316, workScreen(s, content))
+    panels.push(panel(plate))
+    switched.push(panel(idx ? 'editor' : 'layout'))
     s.bake.light(X(x), Z(z), 1.53, 0.351, [0.21, 0.523, 0.82])
   }
+  e.swap(
+    [
+      'screens-crossed',
+      'Lối giữa D 08 và D 09',
+      'Khó',
+      'Hai màn hình trên tay đỡ đổi nội dung. Bản vẽ sang D 09, mã nguồn sang D 08.',
+      [296.5, 157, 310.2, 145, 1.53],
+    ],
+    panels,
+    switched,
+  )
   laptop(s, 310.2, 151.9, -0.79, 'metrics')
   laptop(s, 282.5, 113, 0.86, 'editor')
   laptop(s, 276.3, 63.1, -0.23, 'layout')
